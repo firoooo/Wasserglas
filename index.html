@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Wasserglas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e88e5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💧%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#eef6fb;--fg:#12303f;--card:#fff;--ac:#1e88e5;--mut:#5b7a8a;--bad:#e53935;--glass:#7aa6bd;--line:rgba(128,128,128,.28)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a22;--fg:#e6f1f7;--card:#17262f;--ac:#42a5f5;--mut:#8fb0c0;--glass:#5d8499}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);-webkit-tap-highlight-color:transparent}
+#app{max-width:460px;margin:0 auto;padding:16px;min-height:100%}
+h1{font-size:28px;margin:8px 0 2px}
+p{margin:6px 0;color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+input{width:100%;font:inherit;padding:13px;border-radius:10px;border:1px solid var(--mut);background:var(--bg);color:var(--fg);margin:6px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;width:100%;background:var(--ac);color:#fff;margin:6px 0;cursor:pointer}
+button.alt{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+button.ghost{background:transparent;color:var(--mut);font-weight:500;padding:8px}
+button:disabled{opacity:.45}
+#msg{color:var(--bad);min-height:22px;text-align:center}
+.code{font-size:52px;font-weight:800;letter-spacing:8px;text-align:center;color:var(--ac);margin:4px 0}
+ul{list-style:none;padding:0;margin:8px 0}
+li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.off{opacity:.45}
+#chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chip{padding:5px 10px;border-radius:99px;background:var(--card);font-size:14px;border:2px solid transparent}
+.chip.on{border-color:var(--ac);font-weight:700}
+.chip.gone{opacity:.45}
+#turn{font-size:21px;font-weight:700;text-align:center;min-height:30px;margin-top:4px}
+svg{display:block;margin:0 auto;width:100%;max-height:44vh}
+#pour{height:100px;font-size:21px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pour.go{background:#00acc1}
+.over #turn{color:var(--bad)}
+.over svg{animation:sh .4s 2}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+[hidden]{display:none!important}
+</style></head><body><div id="app">
+
+<div id="home">
+<h1>💧 Wasserglas</h1>
+<p>Reihum Wasser ins Glas laufen lassen. Wer es zum Überlaufen bringt, verliert.</p>
+<div class="card">
+<input id="name" placeholder="Dein Name" maxlength="14" autocomplete="off">
+<button id="create">Lobby erstellen</button>
+<input id="jcode" placeholder="Lobby-Code" inputmode="numeric" maxlength="4" autocomplete="off">
+<button id="join" class="alt">Lobby beitreten</button>
+</div>
+</div>
+
+<div id="lobby" hidden>
+<h1>Lobby</h1><p>Schick den Code oder Link an deine Freunde:</p>
+<div class="code" id="lc"></div>
+<button id="share" class="alt">Einladungslink teilen</button>
+<div class="card"><ul id="pl"></ul><button id="start">Spiel starten</button><p id="wait"></p></div>
+<button id="leave1" class="ghost">Lobby verlassen</button>
+</div>
+
+<div id="game" hidden>
+<div id="chips"></div>
+<div id="turn"></div>
+<svg viewBox="0 0 200 262" aria-label="Glas mit Wasserhahn">
+<defs><clipPath id="gc"><path d="M58 115 L142 115 L136 245 L64 245 Z"/></clipPath></defs>
+<rect x="92" y="8" width="16" height="40" rx="3" fill="#8a9ba5"/>
+<rect x="84" y="44" width="40" height="14" rx="5" fill="#8a9ba5"/>
+<rect id="st" x="97" y="58" width="6" height="0" fill="#42a5f5" style="display:none"/>
+<g clip-path="url(#gc)"><rect id="w" x="50" y="245" width="100" height="0" fill="#42a5f5" opacity=".85"/></g>
+<path d="M58 115 L142 115 L136 245 L64 245 Z" fill="none" stroke="var(--glass)" stroke-width="4" stroke-linejoin="round"/>
+<text id="pc" x="100" y="259" text-anchor="middle" font-size="13" fill="currentColor">0 %</text>
+</svg>
+<p id="hint" style="text-align:center;min-height:22px"></p>
+<button id="pour">Halten zum Gießen</button>
+<button id="again" hidden>Nochmal spielen</button>
+<button id="leave2" class="ghost">Spiel verlassen</button>
+</div>
+
+<div id="msg"></div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var pid=ls("wg_pid");if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(b){return (b%36).toString(36)}).join("");ls("wg_pid",pid)}
+var ws=null,room=null,you=null,offset=0,holding=false,freeze=null,retry=0,lastStatus="";
+var q=new URLSearchParams(location.search).get("code");
+$("name").value=ls("wg_name")||"";
+if(q&&/^\d{4}$/.test(q))$("jcode").value=q;
+
+function msg(t){$("msg").textContent=t||""}
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+
+function connect(){
+ var proto=location.protocol==="https:"?"wss:":"ws:";
+ ws=new WebSocket(proto+"//"+location.host);
+ ws.onopen=function(){
+  retry=0;msg("");
+  var c=ls("wg_code"),n=ls("wg_name");
+  if(c&&n)send({t:"join",code:c,name:n,pid:pid});
+ };
+ ws.onmessage=function(e){
+  var m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t==="state"){
+   room=m.room;you=m.you;offset=m.now-Date.now();freeze=null;
+   ls("wg_code",room.code);msg("");
+   if(room.status==="over"&&lastStatus!=="over"&&navigator.vibrate)navigator.vibrate([200,80,200]);
+   lastStatus=room.status;render();
+  }else if(m.t==="err"){
+   msg(m.msg);
+   if(m.gone){ls("wg_code",null);room=null;render()}
+  }
+ };
+ ws.onclose=function(){
+  msg("Verbindung getrennt, verbinde neu …");
+  retry++;setTimeout(connect,Math.min(5000,500*retry));
+ };
+}
+connect();
+
+function name(){var n=$("name").value.trim();if(!n){msg("Bitte Namen eingeben.");return null}ls("wg_name",n);return n}
+$("create").onclick=function(){var n=name();if(n){msg("");send({t:"create",name:n,pid:pid})}};
+$("join").onclick=function(){
+ var n=name();if(!n)return;
+ var c=$("jcode").value.trim();if(!/^\d{4}$/.test(c))return msg("Der Code hat 4 Ziffern.");
+ msg("");send({t:"join",code:c,name:n,pid:pid});
+};
+$("start").onclick=function(){send({t:"start"})};
+$("again").onclick=function(){send({t:"again"})};
+function leave(){send({t:"leave"});ls("wg_code",null);room=null;lastStatus="";history.replaceState(null,"",location.pathname);render()}
+$("leave1").onclick=leave;$("leave2").onclick=leave;
+$("share").onclick=function(){
+ var url=location.origin+"/?code="+room.code,txt="Komm in meine Wasserglas-Lobby! Code: "+room.code;
+ if(navigator.share)navigator.share({title:"Wasserglas",text:txt,url:url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){msg("Link kopiert.")},function(){msg(url)});
+ else msg(url);
+};
+
+function lvl(){
+ if(!room)return 0;
+ if(freeze!==null)return freeze;
+ return room.pouring?Math.min(100,room.l0+room.rate*(Date.now()+offset-room.t0)/1000):room.level;
+}
+function active(){return room&&room.order?room.order[room.turn]:null}
+function nm(id){var p=room.players.find(function(x){return x.id===id});return p?p.name:"?"}
+function canPour(){return room&&room.status==="play"&&!room.pouring&&active()===you}
+
+function render(){
+ $("home").hidden=!!room;
+ $("lobby").hidden=!(room&&room.status==="lobby");
+ $("game").hidden=!(room&&(room.status==="play"||room.status==="over"));
+ document.body.className=room&&room.status==="over"?"over":"";
+ if(!room)return;
+ var host=room.host===you;
+ if(room.status==="lobby"){
+  $("lc").textContent=room.code;$("pl").innerHTML="";
+  room.players.forEach(function(p){
+   var li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
+   a.textContent=p.name+(p.id===room.host?" 👑":"")+(p.id===you?" (du)":"");
+   b.textContent=p.losses?p.losses+"× verloren":"";b.style.color="var(--mut)";
+   li.appendChild(a);li.appendChild(b);$("pl").appendChild(li);
+  });
+  var n=room.players.length;
+  $("start").hidden=!host;$("start").disabled=n<2;
+  $("wait").textContent=host?(n<2?"Warte auf mindestens einen Mitspieler …":""):"Warte, bis der Host startet …";
+  if(room.hint)msg(room.hint);
+  return;
+ }
+ $("chips").innerHTML="";
+ room.order.forEach(function(id){
+  var p=room.players.find(function(x){return x.id===id});if(!p)return;
+  var c=document.createElement("span");
+  c.className="chip"+(id===active()&&room.status==="play"?" on":"")+(p.connected?"":" gone");
+  c.textContent=p.name+(p.losses?" · "+p.losses+"💦":"");$("chips").appendChild(c);
+ });
+ if(room.status==="over")$("turn").textContent="💦 Überlauf! "+nm(room.loser)+" verliert.";
+ else if(room.pouring)$("turn").textContent=(active()===you?"Du":nm(active()))+(active()===you?" gießt …":" gießt …");
+ else $("turn").textContent=active()===you?"Du bist dran!":nm(active())+" ist dran";
+ $("hint").textContent=room.hint||"";
+ $("pour").hidden=room.status==="over";
+ $("pour").disabled=!(canPour()||holding);
+ $("pour").textContent=(canPour()||holding)?"Halten zum Gießen":"Warten …";
+ $("pour").className=holding?"go":"";
+ $("again").hidden=!(room.status==="over"&&host);
+ if(room.status==="over"&&!host)$("hint").textContent="Der Host startet die nächste Runde.";
+}
+
+function tick(){
+ if(room&&(room.status==="play"||room.status==="over")){
+  var l=lvl(),h=130*l/100,top=245-h;
+  $("w").setAttribute("y",top);$("w").setAttribute("height",h);
+  $("st").style.display=room.pouring&&freeze===null?"":"none";
+  $("st").setAttribute("height",Math.max(0,top-58));
+  $("pc").textContent=Math.round(l)+" %";
+ }
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+var b=$("pour");
+b.addEventListener("pointerdown",function(e){
+ e.preventDefault();
+ if(!canPour()||holding)return;
+ holding=true;send({t:"down"});render();
+});
+function release(){
+ if(!holding)return;
+ holding=false;freeze=lvl();send({t:"up"});render();
+}
+["pointerup","pointercancel","pointerleave"].forEach(function(t){b.addEventListener(t,release)});
+b.addEventListener("contextmenu",function(e){e.preventDefault()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)release()});
+render();
+</script></body></html>
