@@ -5,11 +5,12 @@ const path = require("path");
 const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 3000;
+const MIN = 5;        // Mindestmenge pro Zug in Prozent
+const MAXP = 6;       // maximale Spielerzahl
 const MODES = { classic: 12, fast: 24, hidden: 12 }; // Prozent Wasser pro Sekunde
+const ROUNDS = [3, 5, 10];
 const FREE = ["blue", "mint"], PREM_SK = ["gold", "rose", "violet"];
 const CODES = (process.env.PREMIUM_CODES || "").split(",").map(x => x.trim()).filter(Boolean);
-const MIN = 5;        // Mindestmenge pro Zug in Prozent
-const MAXP = 12;      // maximale Spielerzahl
 const INDEX = path.join(__dirname, "index.html");
 const rooms = new Map();
 
@@ -31,12 +32,17 @@ function newCode() {
 function clean(s) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 14); }
 function okPid(s) { return typeof s === "string" && /^[a-z0-9]{8,40}$/i.test(s); }
 function send(ws, o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function emptySt() { return { pours: 0, water: 0, max: 0, ms: 0 }; }
 
 function pub(r) {
   const hid = r.mode === "hidden" && r.status === "play";
   return {
     code: r.code, status: r.status, host: r.host, mode: r.mode,
-    players: r.players.map(p => ({ id: p.id, name: p.name, connected: p.connected, losses: p.losses, skin: p.skin })),
+    rounds: r.rounds, round: r.round, history: r.history, duel: r.duel, challenge: r.challenge,
+    players: r.players.map(p => ({
+      id: p.id, name: p.name, connected: p.connected, losses: p.losses, skin: p.skin,
+      st: { pours: p.st.pours, water: Math.round(p.st.water), max: Math.round(p.st.max), ms: Math.round(p.st.ms) }
+    })),
     order: r.order, turn: r.turn, level: hid ? 0 : r.level, pouring: r.pouring,
     t0: r.t0, l0: hid ? 0 : r.l0, loser: r.loser, hint: r.hint, rate: r.rate
   };
@@ -46,14 +52,18 @@ function bcast(r) {
   for (const p of r.players) send(p.ws, { t: "state", room: s, now, you: p.id });
 }
 function lvl(r) { return r.pouring ? Math.min(100, r.l0 + r.rate * (Date.now() - r.t0) / 1000) : r.level; }
+function conn(r, id) { const p = r.players.find(x => x.id === id); return !!(p && p.connected); }
 function connected(r) { return r.players.filter(p => p.connected); }
+function participants(r) {
+  const ids = r.duel ? r.duel : r.players.map(p => p.id);
+  return ids.filter(id => conn(r, id));
+}
 
 function nextTurn(r) {
   const n = r.order.length;
   for (let i = 1; i <= n; i++) {
     const idx = (r.turn + i) % n;
-    const p = r.players.find(x => x.id === r.order[idx]);
-    if (p && p.connected) return idx;
+    if (conn(r, r.order[idx])) return idx;
   }
   return r.turn;
 }
@@ -65,29 +75,42 @@ function startPour(r) {
 function endPour(r) {
   if (!r.pouring) return;
   clearTimeout(r.timer);
-  const l = lvl(r);
+  const l = lvl(r), p = r.players.find(x => x.id === r.order[r.turn]);
+  const ms = Math.min(Date.now() - r.t0, 20000);
   r.pouring = false;
   if (l >= 100) {
-    r.level = 100; r.status = "over"; r.loser = r.order[r.turn];
-    const p = r.players.find(x => x.id === r.loser);
-    if (p) p.losses++;
+    r.level = 100; r.loser = r.order[r.turn];
+    if (p) { p.losses++; p.st.pours++; p.st.water += 100 - r.l0; p.st.max = Math.max(p.st.max, 100 - r.l0); p.st.ms += ms; }
+    r.history.push({ round: r.round, loser: r.loser });
+    r.status = r.round >= r.rounds ? "final" : "over";
   } else if (l - r.l0 < MIN) {
     r.level = r.l0; r.hint = "Gieß mindestens ein bisschen!";
   } else {
+    if (p) { p.st.pours++; p.st.water += l - r.l0; p.st.max = Math.max(p.st.max, l - r.l0); p.st.ms += ms; }
     r.level = l; r.hint = ""; r.turn = nextTurn(r);
   }
 }
-function resetRound(r) {
+function nextRound(r) {
   clearTimeout(r.timer);
-  r.order = connected(r).map(p => p.id);
-  r.status = "play"; r.turn = 0; r.level = 0; r.pouring = false; r.loser = null; r.hint = "";
+  r.round++; r.order = participants(r);
+  r.status = "play"; r.turn = (r.round - 1) % Math.max(1, r.order.length);
+  r.level = 0; r.pouring = false; r.loser = null; r.hint = "";
 }
-// räumt den Raum nach Verbindungsänderungen auf
+function startGame(r) {
+  r.players.forEach(p => { p.losses = 0; p.st = emptySt(); });
+  r.history = []; r.round = 0; r.challenge = null;
+  nextRound(r);
+}
+function toLobby(r) {
+  clearTimeout(r.timer);
+  r.status = "lobby"; r.duel = null; r.challenge = null; r.round = 0; r.history = [];
+  r.order = []; r.turn = 0; r.level = 0; r.pouring = false; r.loser = null; r.hint = "";
+}
 function check(r) {
   if (r.status === "lobby") r.players = r.players.filter(p => p.connected);
-  if (r.status === "play" && connected(r).length < 2) {
-    clearTimeout(r.timer);
-    r.status = "lobby"; r.pouring = false; r.level = 0; r.loser = null;
+  if (r.challenge && (!conn(r, r.challenge.from) || !conn(r, r.challenge.to))) r.challenge = null;
+  if (r.status === "play" && participants(r).length < 2) {
+    toLobby(r);
     r.players = r.players.filter(p => p.connected);
     r.hint = "Zu wenige Spieler, zurück in der Lobby.";
   }
@@ -99,6 +122,11 @@ function check(r) {
     r.del = setTimeout(() => rooms.delete(r.code), 5 * 60 * 1000);
   }
   return true;
+}
+function drop(r, p) {
+  p.connected = false; p.ws = null;
+  if (r.pouring && r.order[r.turn] === p.id) endPour(r);
+  if (r.status === "play" && r.order[r.turn] === p.id && !r.pouring) r.turn = nextTurn(r);
 }
 
 wss.on("connection", ws => {
@@ -118,7 +146,7 @@ wss.on("connection", ws => {
       if (!name) return send(ws, { t: "err", msg: "Bitte Namen eingeben." });
       let room;
       if (m.t === "create") {
-        room = { code: newCode(), status: "lobby", mode: "classic", rate: 12, host: m.pid, players: [], order: [], turn: 0, level: 0, pouring: false, t0: 0, l0: 0, loser: null, hint: "" };
+        room = { code: newCode(), status: "lobby", mode: "classic", rate: 12, rounds: 5, round: 0, history: [], duel: null, challenge: null, host: m.pid, players: [], order: [], turn: 0, level: 0, pouring: false, t0: 0, l0: 0, loser: null, hint: "" };
         rooms.set(room.code, room);
       } else {
         room = rooms.get(String(m.code || ""));
@@ -127,8 +155,8 @@ wss.on("connection", ws => {
       let p = room.players.find(x => x.id === m.pid);
       if (!p) {
         if (room.status !== "lobby") return send(ws, { t: "err", msg: "Das Spiel läuft schon.", gone: true });
-        if (room.players.length >= MAXP) return send(ws, { t: "err", msg: "Die Lobby ist voll." });
-        p = { id: m.pid, name, losses: 0, connected: false, ws: null, skin: "blue", premium: false };
+        if (room.players.length >= MAXP) return send(ws, { t: "err", msg: "Die Lobby ist voll (max. 6 Spieler)." });
+        p = { id: m.pid, name, losses: 0, connected: false, ws: null, skin: "blue", premium: false, st: emptySt() };
         room.players.push(p);
       }
       if (p.ws && p.ws !== ws) { p.ws.code = null; try { p.ws.close(); } catch {} }
@@ -140,17 +168,29 @@ wss.on("connection", ws => {
     if (!r) return;
     const p = r.players.find(x => x.id === ws.pid);
     if (!p) return;
+    const host = r.host === p.id;
 
-    if (m.t === "start" && r.host === p.id && r.status === "lobby" && connected(r).length >= 2) {
-      resetRound(r); bcast(r);
+    if (m.t === "start" && host && r.status === "lobby" && connected(r).length >= 2) {
+      startGame(r); bcast(r);
     } else if (m.t === "down" && r.status === "play" && !r.pouring && r.order[r.turn] === p.id) {
       startPour(r); bcast(r);
     } else if (m.t === "up" && r.pouring && r.order[r.turn] === p.id) {
       endPour(r); bcast(r);
-    } else if (m.t === "again" && r.host === p.id && r.status === "over") {
-      resetRound(r); check(r); bcast(r);
-    } else if (m.t === "mode" && r.host === p.id && r.status === "lobby" && MODES[m.mode]) {
+    } else if (m.t === "again" && host && r.status === "over") {
+      nextRound(r); check(r); bcast(r);
+    } else if (m.t === "again" && host && r.status === "final") {
+      toLobby(r); check(r); bcast(r);
+    } else if (m.t === "mode" && host && r.status === "lobby" && MODES[m.mode]) {
       r.mode = m.mode; r.rate = MODES[m.mode]; bcast(r);
+    } else if (m.t === "rounds" && host && r.status === "lobby" && ROUNDS.includes(m.n)) {
+      r.rounds = m.n; bcast(r);
+    } else if (m.t === "challenge" && r.status === "lobby" && !r.challenge && m.to !== p.id && conn(r, m.to)) {
+      r.challenge = { from: p.id, to: m.to }; r.hint = ""; bcast(r);
+    } else if (m.t === "answer" && r.status === "lobby" && r.challenge && (p.id === r.challenge.to || p.id === r.challenge.from)) {
+      const c = r.challenge; r.challenge = null; r.hint = "";
+      if (m.accept && p.id === c.to) { r.duel = [c.from, c.to]; startGame(r); }
+      else if (!m.accept && p.id === c.to) r.hint = p.name + " lehnt das Duell ab.";
+      bcast(r);
     } else if (m.t === "skin") {
       const k = String(m.skin);
       if (FREE.includes(k) || (p.premium && PREM_SK.includes(k))) { p.skin = k; bcast(r); }
@@ -159,9 +199,8 @@ wss.on("connection", ws => {
       if (c && CODES.includes(c)) { p.premium = true; send(ws, { t: "unlocked" }); }
       else send(ws, { t: "err", msg: "Ungültiger Premium-Code." });
     } else if (m.t === "leave") {
-      p.connected = false; p.ws = null; ws.code = null;
-      if (r.pouring && r.order[r.turn] === p.id) endPour(r);
-      if (r.status === "play" && r.order[r.turn] === p.id && !r.pouring) r.turn = nextTurn(r);
+      ws.code = null;
+      drop(r, p);
       r.players = r.players.filter(x => x.id !== p.id || r.status !== "lobby");
       if (check(r)) bcast(r);
     }
@@ -173,9 +212,7 @@ wss.on("connection", ws => {
     if (!r) return;
     const p = r.players.find(x => x.id === ws.pid);
     if (!p || p.ws !== ws) return;
-    p.connected = false; p.ws = null;
-    if (r.pouring && r.order[r.turn] === p.id) endPour(r);
-    if (r.status === "play" && r.order[r.turn] === p.id && !r.pouring) r.turn = nextTurn(r);
+    drop(r, p);
     if (check(r)) bcast(r);
   });
 });
