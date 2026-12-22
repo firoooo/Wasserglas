@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Wasserglas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e88e5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💧%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#eef6fb;--fg:#12303f;--card:#fff;--ac:#1e88e5;--mut:#5b7a8a;--bad:#e53935;--line:rgba(128,128,128,.28)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a22;--fg:#e6f1f7;--card:#17262f;--ac:#42a5f5;--mut:#8fb0c0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);-webkit-tap-highlight-color:transparent}
+#app{max-width:460px;margin:0 auto;padding:16px;min-height:100%}
+h1{font-size:28px;margin:8px 0 2px}
+h2{font-size:22px;margin:6px 0}
+p{margin:6px 0;color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
+input{width:100%;font:inherit;padding:13px;border-radius:10px;border:1px solid var(--mut);background:var(--bg);color:var(--fg);margin:6px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;width:100%;background:var(--ac);color:#fff;margin:6px 0;cursor:pointer}
+button.alt{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+button.ghost{background:transparent;color:var(--mut);font-weight:500;padding:8px}
+button.back{width:auto;padding:8px 12px;margin:0 0 4px;background:var(--card);color:var(--fg)}
+button:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.row button{width:auto;flex:1 1 30%;padding:10px 6px;margin:0;font-size:14px;background:transparent;color:var(--fg);border:2px solid var(--line)}
+.row button.sel{border-color:var(--ac);color:var(--ac)}
+h3{margin:14px 0 2px;font-size:15px}
+#mute{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;width:44px;height:44px;border-radius:50%;padding:0;background:var(--card);color:var(--fg);font-size:20px;margin:0;z-index:5}
+#msg{color:var(--bad);min-height:22px;text-align:center}
+.code{font-size:52px;font-weight:800;letter-spacing:8px;text-align:center;color:var(--ac);margin:4px 0}
+ul{list-style:none;padding:0;margin:8px 0}
+li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+li button{width:auto;margin:0;padding:6px 10px;font-size:14px}
+#chal{background:var(--card);border:2px solid var(--ac);border-radius:14px;padding:12px;margin:10px 0}
+#chal p{color:var(--fg);margin:0 0 6px}
+#chal .row button{flex:1 1 40%}
+#chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.chip{padding:5px 10px;border-radius:99px;background:var(--card);font-size:14px;border:2px solid transparent}
+.chip.on{border-color:var(--ac);font-weight:700}
+.chip.gone{opacity:.45}
+#turn{font-size:21px;font-weight:700;text-align:center;min-height:30px;margin-top:4px}
+svg{display:block;margin:0 auto;width:100%;max-height:42vh}
+#pour{height:100px;font-size:21px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pour.go{background:#00acc1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 3px;text-align:center;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto}
+.kv li span:last-child{font-weight:700}
+#drops,#pool{opacity:0;transition:opacity .3s}
+.over #drops,.over #pool{opacity:1}
+.over #drops circle{animation:fall .9s ease-in infinite}
+.over #drops circle:nth-child(2){animation-delay:.25s}.over #drops circle:nth-child(3){animation-delay:.5s}.over #drops circle:nth-child(4){animation-delay:.15s}
+@keyframes fall{from{transform:translateY(0);opacity:1}to{transform:translateY(125px);opacity:0}}
+.over #pool{animation:grow 1.2s ease-out both}
+@keyframes grow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+#pool{transform-origin:100px 252px}
+.bad{color:var(--bad)}
+svg.over{animation:sh .4s 2}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+[hidden]{display:none!important}
+</style></head><body><button id="mute" aria-label="Ton">🔊</button><div id="app">
+
+<div id="home">
+<h1>💧 Wasserglas</h1>
+<p>Das Partyspiel für bis zu 6 Freunde. Reihum gießen, wer überlaufen lässt, verliert.</p>
+<div class="card">
+<input id="name" placeholder="Dein Name" maxlength="14" autocomplete="off">
+<button id="create">🎮 Lobby erstellen</button>
+<button id="duel" class="alt">⚔️ Freund herausfordern</button>
+<input id="jcode" placeholder="Lobby-Code" inputmode="numeric" maxlength="4" autocomplete="off">
+<button id="join" class="alt">Lobby beitreten</button>
+<button id="stbtn" class="alt">📊 Meine Statistik</button>
+</div>
+</div>
+
+<div id="stats" hidden>
+<button class="back" id="b0">← Zurück</button>
+<h2>📊 Meine Statistik</h2>
+<div class="card"><ul class="kv" id="kv"></ul><button id="reset" class="ghost">Statistik zurücksetzen</button></div>
+</div>
+
+<div id="lobby" hidden>
+<button class="back" id="b1">← Zurück</button>
+<h1>Lobby</h1><p>Schick den Code oder Link an deine Freunde (bis zu 6 Spieler):</p>
+<div class="code" id="lc"></div>
+<button id="share" class="alt">Einladungslink teilen</button>
+<div id="chal" hidden></div>
+<div class="card"><ul id="pl"></ul><button id="start">Spiel starten</button><p id="wait"></p>
+<h3>Runden</h3><div class="row" id="rounds"></div>
+<h3>Modus</h3><div class="row" id="modes"></div><p id="mdesc"></p>
+<h3>Dein Stil</h3><div class="row" id="skins"></div>
+<input id="pcode" placeholder="Premium-Code (optional)" autocomplete="off">
+<button id="redeem" class="alt">Code einlösen</button>
+</div>
+</div>
+
+<div id="game" hidden>
+<button class="back" id="b2">← Verlassen</button>
+<div id="chips"></div>
+<p id="mode" style="text-align:center;margin:0"></p>
+<div id="turn"></div>
+<svg id="sv" viewBox="0 0 200 262" aria-label="Glas mit Wasserhahn">
+<defs>
+<clipPath id="gc"><path d="M58 115 L142 115 L136 245 L64 245 Z"/></clipPath>
+<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64b5f6"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+<linearGradient id="mg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b0bec5"/><stop offset=".5" stop-color="#eceff1"/><stop offset="1" stop-color="#78909c"/></linearGradient>
+</defs>
+<rect x="92" y="6" width="16" height="42" rx="3" fill="url(#mg)"/>
+<rect x="84" y="44" width="40" height="14" rx="5" fill="url(#mg)"/>
+<rect x="64" y="40" width="30" height="8" rx="4" fill="url(#mg)"/><circle cx="62" cy="44" r="6" fill="#e53935"/>
+<rect id="st" x="97" y="58" width="6" height="0" fill="#42a5f5" style="display:none"/>
+<g clip-path="url(#gc)"><path id="w" d="" fill="url(#wg)" opacity=".92"/></g>
+<path d="M58 115 L142 115 L136 245 L64 245 Z" fill="rgba(180,220,240,.12)" stroke="#7aa6bd" stroke-width="4" stroke-linejoin="round"/>
+<path d="M66 122 L70 238" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45" fill="none"/>
+<g id="drops" fill="#42a5f5"><circle cx="55" cy="118" r="4"/><circle cx="145" cy="118" r="4"/><circle cx="52" cy="124" r="3"/><circle cx="148" cy="124" r="3"/></g>
+<ellipse id="pool" cx="100" cy="252" rx="78" ry="6" fill="#42a5f5" opacity=".7"/>
+<text id="pc" x="100" y="259" text-anchor="middle" font-size="13" fill="currentColor"></text>
+</svg>
+<p id="hint" style="text-align:center;min-height:22px"></p>
+<button id="pour">Halten zum Gießen</button>
+<button id="again" hidden>Nächste Runde</button>
+</div>
+
+<div id="final" hidden>
+<button class="back" id="b3">← Zurück</button>
+<h2 id="ft">🏆 Gesamtergebnis</h2>
+<div class="card"><h3 style="margin-top:0">Rangliste</h3><ul id="rank"></ul></div>
+<div class="card"><h3 style="margin-top:0">Runden</h3><ul id="hist"></ul></div>
+<div class="card"><h3 style="margin-top:0">Statistik dieser Partie</h3><div class="wrap"><table id="tb"></table></div></div>
+<button id="again2">Zurück zur Lobby</button>
+</div>
+
+<div id="msg"></div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+var MODES=[{id:"classic",n:"Klassisch",d:"Gieß reihum, wer überlaufen lässt, verliert."},{id:"fast",n:"Blitz ⚡",d:"Das Wasser läuft doppelt so schnell. Ruhige Hand!"},{id:"hidden",n:"Überraschung ❓",d:"Niemand sieht den Wasserstand. Wer schätzt am besten?"}];
+var SK=[{id:"blue",c:"#42a5f5",b:"💧"},{id:"mint",c:"#26c6da",b:"🫧"},{id:"gold",c:"#ffca28",b:"👑",p:1},{id:"rose",c:"#f06292",b:"🌸",p:1},{id:"violet",c:"#ab47bc",b:"🦄",p:1}];
+function sk(id){return SK.filter(function(s){return s.id===id})[0]||SK[0]}
+var pid=ls("wg_pid");if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(b){return (b%36).toString(36)}).join("");ls("wg_pid",pid)}
+var ws=null,room=null,you=null,offset=0,holding=false,freeze=null,retry=0,synced=false,vi=null,view="home",chalMode=false;
+var mySkin=ls("wg_skin")||"blue",prem=!!ls("wg_prem"),pP=false,pS="",pT=-1,muted=ls("wg_mute")==="1";
+var q=new URLSearchParams(location.search).get("code");
+$("name").value=ls("wg_name")||"";
+if(q&&/^\d{4}$/.test(q))$("jcode").value=q;
+function msg(t){$("msg").textContent=t||""}
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function mk(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+
+/* ---- Sound ---- */
+var AC,NG,NF;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+function pourOn(){var a=au();if(!a||muted)return;if(!NG){var b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0),i;for(i=0;i<d.length;i++)d[i]=Math.random()*2-1;var s=a.createBufferSource();s.buffer=b;s.loop=true;NF=a.createBiquadFilter();NF.type="bandpass";NF.Q.value=.7;NF.frequency.value=800;NG=a.createGain();NG.gain.value=0;s.connect(NF);NF.connect(NG);NG.connect(a.destination);s.start()}NG.gain.setTargetAtTime(.22,a.currentTime,.03)}
+function pourOff(){if(NG&&AC)NG.gain.setTargetAtTime(0,AC.currentTime,.05)}
+function tone(f,d,t,v){var a=au();if(!a||muted)return;var o=a.createOscillator(),g=a.createGain(),n=a.currentTime;o.type=t||"sine";o.frequency.value=f;g.gain.value=v||.15;o.connect(g);g.connect(a.destination);g.gain.setTargetAtTime(0,n+d*.6,d*.2);o.start(n);o.stop(n+d)}
+function splash(){tone(180,.5,"sawtooth",.15);tone(90,.8,"sine",.25);pourOn();setTimeout(pourOff,500)}
+function ding(){tone(660,.18,"sine",.12);setTimeout(function(){tone(880,.22,"sine",.12)},120)}
+function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function setMute(){$("mute").textContent=muted?"🔇":"🔊";if(muted)pourOff()}
+$("mute").onclick=function(){muted=!muted;ls("wg_mute",muted?"1":"0");setMute();au()};setMute();
+
+/* ---- Eigene Statistik (nur auf diesem Gerät) ---- */
+var LS={};try{LS=JSON.parse(ls("wg_stats")||"{}")||{}}catch(e){LS={}}
+function sv(k){return LS[k]||0}
+function record(){
+ var st=room.status;if(st!=="over"&&st!=="final")return;
+ var key=room.code+"-"+room.round+"-"+st;if(ls("wg_last")===key)return;ls("wg_last",key);
+ if(room.order.indexOf(you)<0)return;
+ LS.rounds=sv("rounds")+1;if(room.loser===you)LS.losses=sv("losses")+1;
+ if(st==="final"){
+  var me=pl(you),ps=room.order.map(pl).filter(Boolean),mn=Math.min.apply(null,ps.map(function(p){return p.losses}));
+  var win=me.losses===mn&&ps.some(function(p){return p.losses>mn});
+  LS.games=sv("games")+1;if(win)LS.wins=sv("wins")+1;
+  LS.pours=sv("pours")+me.st.pours;LS.water=sv("water")+me.st.water;LS.max=Math.max(sv("max"),me.st.max);
+  if(room.duel){LS.duels=sv("duels")+1;if(win)LS.duelWins=sv("duelWins")+1}
+ }
+ ls("wg_stats",JSON.stringify(LS));
+}
+function renderStats(){
+ var g=sv("games"),rows=[["Partien gespielt",g],["Siege",sv("wins")+(g?" ("+Math.round(100*sv("wins")/g)+" %)":"")],["Runden gespielt",sv("rounds")],["Runden verloren",sv("losses")],["Gegossen insgesamt",(sv("water")/100).toFixed(1)+" Gläser"],["Größter Zug",Math.round(sv("max"))+" %"],["Duelle gewonnen",sv("duelWins")+" von "+sv("duels")]];
+ $("kv").innerHTML="";rows.forEach(function(r){var li=document.createElement("li");li.appendChild(mk("span",r[0]));li.appendChild(mk("span",String(r[1])));$("kv").appendChild(li)});
+}
+$("stbtn").onclick=function(){view="stats";msg("");render()};
+$("b0").onclick=function(){view="home";render()};
+$("reset").onclick=function(){if(confirm("Statistik wirklich löschen?")){LS={};ls("wg_stats",null);renderStats()}};
+
+/* ---- Verbindung ---- */
+function connect(){
+ ws=new WebSocket((location.protocol==="https:"?"wss:":"ws:")+"//"+location.host);
+ ws.onopen=function(){retry=0;synced=false;msg("");var c=ls("wg_code"),n=ls("wg_name");if(c&&n)send({t:"join",code:c,name:n,pid:pid})};
+ ws.onmessage=function(e){
+  var m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t==="state"){
+   room=m.room;you=m.you;offset=m.now-Date.now();freeze=null;ls("wg_code",room.code);msg("");
+   if(!synced){synced=true;var pc=ls("wg_prem");if(pc)send({t:"unlock",code:pc});send({t:"skin",skin:mySkin})}
+   fx();record();render();
+  }else if(m.t==="unlocked"){prem=true;msg("");if(room)render()}
+  else if(m.t==="err"){msg(m.msg);if(m.gone){ls("wg_code",null);room=null;render()}}
+ };
+ ws.onclose=function(){msg("Verbindung getrennt, verbinde neu …");retry++;setTimeout(connect,Math.min(5000,500*retry))};
+}
+connect();
+function fx(){
+ var pr=room.pouring,st=room.status;
+ if(pr&&!pP)pourOn();if(!pr&&pP)pourOff();
+ if((st==="over"||st==="final")&&pS!==st){splash();vib([200,80,200])}
+ if(st==="play"&&!pr&&active()===you&&(room.turn!==pT||pS!=="play"))ding();
+ pP=pr;pS=st;pT=room.turn;
+}
+
+/* ---- Buttons ---- */
+function name(){var n=$("name").value.trim();if(!n){msg("Bitte Namen eingeben.");return null}ls("wg_name",n);return n}
+$("create").onclick=function(){au();var n=name();if(n){chalMode=false;msg("");send({t:"create",name:n,pid:pid})}};
+$("duel").onclick=function(){au();var n=name();if(n){chalMode=true;msg("");send({t:"create",name:n,pid:pid})}};
+$("join").onclick=function(){au();var n=name();if(!n)return;var c=$("jcode").value.trim();if(!/^\d{4}$/.test(c))return msg("Der Code hat 4 Ziffern.");msg("");send({t:"join",code:c,name:n,pid:pid})};
+$("start").onclick=function(){send({t:"start"})};
+$("again").onclick=function(){send({t:"again"})};
+$("again2").onclick=function(){send({t:"again"})};
+$("redeem").onclick=function(){var c=$("pcode").value.trim();if(!c)return;ls("wg_prem",c);send({t:"unlock",code:c})};
+function leave(){send({t:"leave"});ls("wg_code",null);room=null;pS="";pP=false;pourOff();view="home";history.replaceState(null,"",location.pathname);msg("");render()}
+$("b1").onclick=leave;$("b3").onclick=leave;
+$("b2").onclick=function(){if(confirm("Spiel wirklich verlassen?"))leave()};
+$("share").onclick=function(){
+ var url=location.origin+"/?code="+room.code,n=ls("wg_name")||"Ich";
+ var txt=chalMode?"⚔️ "+n+" fordert dich zum Wasserglas-Duell heraus! Code: "+room.code:"Komm in meine Wasserglas-Lobby! Code: "+room.code;
+ if(navigator.share)navigator.share({title:"Wasserglas",text:txt,url:url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(txt+" "+url).then(function(){msg("Link kopiert.")},function(){msg(url)});
+ else msg(url);
+};
+
+/* ---- Zustand ---- */
+function lvl(){
+ if(!room)return 0;if(freeze!==null)return freeze;
+ return room.pouring?Math.min(100,room.l0+room.rate*(Date.now()+offset-room.t0)/1000):room.level;
+}
+function active(){return room&&room.order?room.order[room.turn]:null}
+function pl(id){return room.players.filter(function(x){return x.id===id})[0]}
+function nm(id){var p=pl(id);return p?p.name:"?"}
+function canPour(){return room&&room.status==="play"&&!room.pouring&&active()===you}
+function modeOf(){return MODES.filter(function(m){return m.id===room.mode})[0]}
+
+function render(){
+ var st=room?room.status:"";
+ $("home").hidden=!!room||view==="stats";
+ $("stats").hidden=!(!room&&view==="stats");
+ $("lobby").hidden=!(room&&st==="lobby");
+ $("game").hidden=!(room&&(st==="play"||st==="over"));
+ $("final").hidden=!(room&&st==="final");
+ $("sv").setAttribute("class",st==="over"?"over":"");
+ if(!room){if(view==="stats")renderStats();return}
+ var host=room.host===you;
+ if(st==="lobby")return renderLobby(host);
+ if(st==="final")return renderFinal(host);
+ $("chips").innerHTML="";
+ room.order.forEach(function(id){
+  var p=pl(id);if(!p)return;
+  var c=mk("span",sk(p.skin).b+" "+p.name+(p.losses?" · "+p.losses+"💦":""),"chip"+(id===active()&&st==="play"?" on":"")+(p.connected?"":" gone"));
+  if(id===active()&&st==="play")c.style.borderColor=sk(p.skin).c;$("chips").appendChild(c);
+ });
+ $("mode").textContent="Runde "+room.round+" von "+room.rounds+" · "+modeOf().n+(room.duel?" · ⚔️ Duell":"");
+ $("turn").className=st==="over"?"bad":"";
+ if(st==="over")$("turn").textContent="💦 Überlauf! "+nm(room.loser)+" verliert.";
+ else if(room.pouring)$("turn").textContent=(active()===you?"Du":nm(active()))+" gießt …";
+ else $("turn").textContent=active()===you?"Du bist dran!":nm(active())+" ist dran";
+ $("hint").textContent=room.hint||(st==="over"&&!host?"Der Host startet die nächste Runde.":"");
+ $("pour").hidden=st==="over";$("pour").disabled=!(canPour()||holding);
+ $("pour").textContent=(canPour()||holding)?"Halten zum Gießen":"Warten …";
+ $("pour").className=holding?"go":"";
+ $("again").hidden=!(st==="over"&&host);
+}
+
+function renderLobby(host){
+ $("lc").textContent=room.code;$("pl").innerHTML="";
+ var ch=room.challenge,n=room.players.length;
+ room.players.forEach(function(p){
+  var li=document.createElement("li");
+  li.appendChild(mk("span",sk(p.skin).b+" "+p.name+(p.id===room.host?" 👑":"")+(p.id===you?" (du)":"")));
+  if(p.id!==you&&!ch){var b=mk("button","⚔️ Herausfordern","alt");b.onclick=function(){send({t:"challenge",to:p.id})};li.appendChild(b)}
+  $("pl").appendChild(li);
+ });
+ var cb=$("chal");cb.hidden=!ch;cb.innerHTML="";
+ if(ch){
+  var row=mk("div","","row");
+  if(ch.to===you){
+   cb.appendChild(mk("p","⚔️ "+nm(ch.from)+" fordert dich zum Duell heraus!"));
+   var a=mk("button","Annehmen"),d=mk("button","Ablehnen","alt");
+   a.onclick=function(){send({t:"answer",accept:true})};d.onclick=function(){send({t:"answer",accept:false})};row.appendChild(a);row.appendChild(d);
+  }else if(ch.from===you){
+   cb.appendChild(mk("p","⚔️ Warte auf "+nm(ch.to)+" …"));
+   var c=mk("button","Abbrechen","alt");c.onclick=function(){send({t:"answer",accept:false})};row.appendChild(c);
+  }else cb.appendChild(mk("p","⚔️ "+nm(ch.from)+" fordert "+nm(ch.to)+" heraus …"));
+  if(row.children.length)cb.appendChild(row);
+ }
+ $("start").hidden=!host;$("start").disabled=n<2;$("start").textContent=n===2?"Duell starten":"Spiel starten";
+ $("wait").textContent=host?(n<2?"Warte auf mindestens einen Mitspieler …":""):"Warte, bis der Host startet …";
+ $("rounds").innerHTML="";
+ [3,5,10].forEach(function(r){var b=mk("button",r+" Runden",r===room.rounds?"sel":"");b.disabled=!host;b.onclick=function(){send({t:"rounds",n:r})};$("rounds").appendChild(b)});
+ $("modes").innerHTML="";
+ MODES.forEach(function(m){var b=mk("button",m.n,m.id===room.mode?"sel":"");b.disabled=!host;b.onclick=function(){send({t:"mode",mode:m.id})};$("modes").appendChild(b)});
+ $("mdesc").textContent=modeOf().d;
+ $("skins").innerHTML="";
+ SK.forEach(function(s){
+  var locked=s.p&&!prem,b=mk("button",s.b+(locked?"🔒":""),s.id===mySkin?"sel":"");
+  b.style.borderColor=s.id===mySkin?s.c:"";
+  b.onclick=function(){if(locked)return msg("Dieser Stil braucht einen Premium-Code.");mySkin=s.id;ls("wg_skin",s.id);send({t:"skin",skin:s.id});msg("");render()};
+  $("skins").appendChild(b);
+ });
+ $("pcode").hidden=$("redeem").hidden=prem;
+ if(room.hint)msg(room.hint);
+}
+
+function renderFinal(host){
+ var ps=room.order.map(pl).filter(Boolean).sort(function(a,b){return a.losses-b.losses||a.name.localeCompare(b.name)});
+ var medals=["🥇","🥈","🥉"],r=0,prev=-1;
+ var best=ps.filter(function(p){return p.losses===ps[0].losses});
+ $("ft").textContent=(room.duel?"⚔️ Duell-Ergebnis: ":"🏆 ")+(best.length===ps.length?"Unentschieden":best.map(function(p){return p.name}).join(" & ")+" gewinnt!");
+ $("rank").innerHTML="";
+ ps.forEach(function(p,i){
+  if(p.losses!==prev){r=i;prev=p.losses}
+  var li=document.createElement("li");
+  li.appendChild(mk("span",(medals[r]||(r+1)+".")+" "+sk(p.skin).b+" "+p.name+(p.id===you?" (du)":"")));
+  li.appendChild(mk("span",p.losses+"× verloren"));$("rank").appendChild(li);
+ });
+ $("hist").innerHTML="";
+ room.history.forEach(function(h){var li=document.createElement("li");li.appendChild(mk("span","Runde "+h.round));li.appendChild(mk("span","💦 "+nm(h.loser)));$("hist").appendChild(li)});
+ var t="<tr><th>Name</th><th>Verl.</th><th>Züge</th><th>Ø Menge</th><th>Max</th><th>Zeit</th></tr>";
+ ps.forEach(function(p){
+  var s=p.st,cell=function(x){return "<td>"+x+"</td>"},n=document.createElement("span");n.textContent=p.name;
+  t+="<tr><td>"+n.innerHTML+"</td>"+cell(p.losses)+cell(s.pours)+cell(s.pours?Math.round(s.water/s.pours)+" %":"–")+cell(s.max+" %")+cell((s.ms/1000).toFixed(1)+" s")+"</tr>";
+ });
+ $("tb").innerHTML=t;
+ $("again2").hidden=!host;
+ if(!host)msg("Der Host kann zurück zur Lobby wechseln.");
+}
+
+/* ---- Zeichnen ---- */
+function wave(top,t,a){var p="M48 "+top,x;for(x=48;x<=152;x+=4)p+=" L"+x+" "+(top+a*Math.sin(x*.16+t/230)).toFixed(1);return p+" L152 250 L48 250 Z"}
+function tick(){
+ if(room&&(room.status==="play"||room.status==="over")){
+  var l=lvl(),hid=room.mode==="hidden"&&room.status==="play",top=245-130*l/100,ap=pl(active());
+  $("w").style.display=hid?"none":"";
+  if(!hid)$("w").setAttribute("d",wave(top,Date.now(),room.pouring?2.4:.9));
+  $("st").style.display=room.pouring&&freeze===null?"":"none";
+  $("st").setAttribute("fill",sk(ap?ap.skin:"blue").c);
+  $("st").setAttribute("height",Math.max(0,(hid?245:top)-58));
+  $("pc").textContent=hid?"❓":Math.round(l)+" %";
+  if(NF&&room.pouring)NF.frequency.value=700+l*14;
+ }
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---- Gießen ---- */
+var b=$("pour");
+b.addEventListener("pointerdown",function(e){
+ e.preventDefault();au();
+ if(!canPour()||holding)return;
+ holding=true;send({t:"down"});vi=setInterval(function(){vib(12)},140);render();
+});
+function release(){
+ if(!holding)return;
+ holding=false;clearInterval(vi);freeze=room.mode==="hidden"?null:lvl();send({t:"up"});render();
+}
+["pointerup","pointercancel","pointerleave"].forEach(function(t){b.addEventListener(t,release)});
+b.addEventListener("contextmenu",function(e){e.preventDefault()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)release()});
+render();
+</script></body></html>
