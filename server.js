@@ -1,227 +1,109 @@
-"use strict";
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
-const { WebSocketServer } = require("ws");
-
-const PORT = process.env.PORT || 3000;
-const MIN = 5;        // Mindestmenge pro Zug in Prozent
-const MAXP = 6;       // maximale Spielerzahl
-const MODES = { classic: 12, fast: 24, hidden: 12 }; // Prozent Wasser pro Sekunde
-const ROUNDS = [3, 5, 10];
-const FREE = ["blue", "mint"], PREM_SK = ["gold", "rose", "violet"];
-const CODES = (process.env.PREMIUM_CODES || "").split(",").map(x => x.trim()).filter(Boolean);
-const INDEX = path.join(__dirname, "index.html");
-const rooms = new Map();
-
-const server = http.createServer((req, res) => {
-  if (req.url === "/health") { res.end("ok"); return; }
-  fs.readFile(INDEX, (e, d) => {
-    if (e) { res.writeHead(500); res.end("Fehler"); return; }
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" });
-    res.end(d);
-  });
-});
-const wss = new WebSocketServer({ server, maxPayload: 2048 });
-
-function newCode() {
-  let c;
-  do { c = String(1000 + Math.floor(Math.random() * 9000)); } while (rooms.has(c));
-  return c;
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>MENISKUS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<style>
+:root{
+  --bg:#0b0f14;--panel:#121821;--line:rgba(238,242,246,.12);
+  --fg:#eef2f6;--mut:#8d99a8;--ac:#d97706;--ac-soft:rgba(217,119,6,.16);
+  --danger:#e11d48;--ok:#cbd5e1;
 }
-function clean(s) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 14); }
-function okPid(s) { return typeof s === "string" && /^[a-z0-9]{8,40}$/i.test(s); }
-function send(ws, o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
-function emptySt() { return { pours: 0, water: 0, max: 0, ms: 0 }; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% -10%,#1a2330 0%,var(--bg) 64%);color:var(--fg);font:15px/1.45 "Inter",system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:460px;margin:0 auto;padding:16px 14px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mark{display:flex;align-items:center;gap:10px}
+.mark b{letter-spacing:.22em;font-size:15px;font-weight:700}
+.mark small{display:block;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:6px}
+input{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#0b0f14;color:var(--fg);font:inherit;outline:none}
+input:focus{border-color:var(--ac)}
+button{font:inherit;font-weight:600;border-radius:11px;padding:12px 14px;border:1px solid var(--line);background:rgba(238,242,246,.04);color:var(--fg);cursor:pointer;transition:transform .08s ease,border-color .15s ease}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:var(--ac);border-color:var(--ac);color:#0b0f14}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.join-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.sigil{width:54px;height:54px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:#0b0f14;display:grid;place-items:center}
+.prof-head{display:flex;align-items:center;gap:12px}
+.seed-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.seed-btn{padding:8px 0;font-size:12px;letter-spacing:.06em}
+.seed-btn.on{border-color:var(--ac);background:var(--ac-soft);color:#fde68a}
+.room-code{font-size:38px;font-weight:700;letter-spacing:.28em;text-align:center;padding:8px 0 12px;font-variant-numeric:tabular-nums}
+.roster{display:flex;flex-direction:column;gap:7px;margin:10px 0 14px}
+.member{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#0b0f14}
+.member-l{display:flex;align-items:center;gap:10px}
+.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.seg button.on{border-color:var(--ac);background:var(--ac-soft);color:#fde68a}
+.spotlight{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);margin-bottom:10px}
+.spotlight.active{border-color:var(--ac);box-shadow:0 0 0 1px rgba(217,119,6,.25)}
+.spotlight.crit{border-color:var(--danger)}
+.timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
+canvas#vessel{width:100%;height:280px;display:block;border-radius:16px;border:1px solid var(--line);background:#080c11}
+.valve-box{margin-top:10px}
+.valve-track{position:relative;height:56px;border-radius:14px;border:1px solid var(--line);background:#0b0f14;overflow:hidden;touch-action:none;user-select:none}
+.valve-fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,rgba(203,213,225,.22),rgba(217,119,6,.55))}
+.valve-label{position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:600;letter-spacing:.06em}
+.tactics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.status-line{text-align:center;min-height:22px;margin:10px 0 4px;color:var(--mut);font-size:13px}
+.status-line.alert{color:#fda4af;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+.err{color:#fda4af;text-align:center;min-height:20px;font-size:13px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="mark">
+      <svg class="sigil" style="width:38px;height:38px;border-radius:10px" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="13" fill="none" stroke="#eef2f6" stroke-width="1.5"/>
+        <path d="M9 23 Q20 17 31 23" fill="none" stroke="#d97706" stroke-width="2"/>
+      </svg>
+      <div><b>MENISKUS</b><small>Druck &amp; Raum</small></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="icon-btn" id="openProf" title="Siegel">◈</button>
+      <button class="icon-btn" id="openStats" title="Bilanz">▤</button>
+      <button class="icon-btn" id="toggleAudio" title="Ton">♪</button>
+    </div>
+  </div>
 
-function pub(r) {
-  const hid = r.mode === "hidden" && r.status === "play";
-  return {
-    code: r.code, status: r.status, host: r.host, mode: r.mode,
-    rounds: r.rounds, round: r.round, history: r.history, duel: r.duel, challenge: r.challenge,
-    players: r.players.map(p => ({
-      id: p.id, name: p.name, connected: p.connected, losses: p.losses, skin: p.skin,
-      st: { pours: p.st.pours, water: Math.round(p.st.water), max: Math.round(p.st.max), ms: Math.round(p.st.ms) }
-    })),
-    order: r.order, turn: r.turn, level: hid ? 0 : r.level, pouring: r.pouring,
-    t0: r.t0, l0: hid ? 0 : r.l0, loser: r.loser, hint: r.hint, rate: r.rate
-  };
-}
-function bcast(r) {
-  const s = pub(r), now = Date.now();
-  for (const p of r.players) send(p.ws, { t: "state", room: s, now, you: p.id });
-}
-function lvl(r) { return r.pouring ? Math.min(100, r.l0 + r.rate * (Date.now() - r.t0) / 1000) : r.level; }
-function conn(r, id) { const p = r.players.find(x => x.id === id); return !!(p && p.connected); }
-function connected(r) { return r.players.filter(p => p.connected); }
-function participants(r) {
-  const ids = r.duel ? r.duel : r.players.map(p => p.id);
-  return ids.filter(id => conn(r, id));
-}
+  <section id="vHome">
+    <div class="card">
+      <div class="prof-head">
+        <div class="sigil" id="homeSigil"></div>
+        <div style="flex:1">
+          <label for="inpName">Rufname</label>
+          <input id="inpName" maxlength="14" placeholder="Dein Name">
+        </div>
+      </div>
+      <div class="grid2">
+        <button class="primary" id="btnCreate">Raum öffnen</button>
+        <button id="btnSolo">Testlauf (Solo)</button>
+      </div>
+      <div class="join-row">
+        <input id="inpCode" maxlength="4" inputmode="numeric" placeholder="4-stelliger Code">
+        <button id="btnJoin">Eintreten</button>
+      </div>
+    </div>
+  </section>
 
-function nextTurn(r) {
-  const n = r.order.length;
-  for (let i = 1; i <= n; i++) {
-    const idx = (r.turn + i) % n;
-    if (conn(r, r.order[idx])) return idx;
-  }
-  return r.turn;
-}
-function startPour(r) {
-  r.pouring = true; r.t0 = Date.now(); r.l0 = r.level; r.hint = "";
-  clearTimeout(r.timer);
-  r.timer = setTimeout(() => { endPour(r); bcast(r); }, Math.ceil((100 - r.l0) / r.rate * 1000) + 5);
-}
-function endPour(r) {
-  if (!r.pouring) return;
-  clearTimeout(r.timer);
-  const l = lvl(r), p = r.players.find(x => x.id === r.order[r.turn]);
-  const ms = Math.min(Date.now() - r.t0, 20000);
-  r.pouring = false;
-  if (l >= 100) {
-    r.level = 100; r.loser = r.order[r.turn];
-    if (p) { p.losses++; p.st.pours++; p.st.water += 100 - r.l0; p.st.max = Math.max(p.st.max, 100 - r.l0); p.st.ms += ms; }
-    r.history.push({ round: r.round, loser: r.loser });
-    r.status = r.round >= r.rounds ? "final" : "over";
-  } else if (l - r.l0 < MIN) {
-    r.level = r.l0; r.hint = "Gieß mindestens ein bisschen!";
-  } else {
-    if (p) { p.st.pours++; p.st.water += l - r.l0; p.st.max = Math.max(p.st.max, l - r.l0); p.st.ms += ms; }
-    r.level = l; r.hint = ""; r.turn = nextTurn(r);
-  }
-}
-function nextRound(r) {
-  clearTimeout(r.timer);
-  r.round++; r.order = participants(r);
-  r.status = "play"; r.turn = (r.round - 1) % Math.max(1, r.order.length);
-  r.level = 0; r.pouring = false; r.loser = null; r.hint = "";
-}
-function startGame(r) {
-  r.players.forEach(p => { p.losses = 0; p.st = emptySt(); });
-  r.history = []; r.round = 0; r.challenge = null;
-  nextRound(r);
-}
-function toLobby(r) {
-  clearTimeout(r.timer);
-  r.status = "lobby"; r.duel = null; r.challenge = null; r.round = 0; r.history = [];
-  r.order = []; r.turn = 0; r.level = 0; r.pouring = false; r.loser = null; r.hint = "";
-}
-function check(r) {
-  if (r.status === "lobby") r.players = r.players.filter(p => p.connected);
-  if (r.challenge && (!conn(r, r.challenge.from) || !conn(r, r.challenge.to))) r.challenge = null;
-  if (r.status === "play" && participants(r).length < 2) {
-    toLobby(r);
-    r.players = r.players.filter(p => p.connected);
-    r.hint = "Zu wenige Spieler, zurück in der Lobby.";
-  }
-  const h = r.players.find(p => p.id === r.host && p.connected) || connected(r)[0];
-  if (h) r.host = h.id;
-  clearTimeout(r.del);
-  if (connected(r).length === 0) {
-    if (r.players.length === 0) { rooms.delete(r.code); return false; }
-    r.del = setTimeout(() => rooms.delete(r.code), 5 * 60 * 1000);
-  }
-  return true;
-}
-function drop(r, p) {
-  p.connected = false; p.ws = null;
-  if (r.pouring && r.order[r.turn] === p.id) endPour(r);
-  if (r.status === "play" && r.order[r.turn] === p.id && !r.pouring) r.turn = nextTurn(r);
-}
-
-wss.on("connection", ws => {
-  ws.alive = true; ws.pid = null; ws.code = null; ws.cnt = 0;
-  ws.on("pong", () => { ws.alive = true; });
-  const rl = setInterval(() => { ws.cnt = 0; }, 1000);
-
-  ws.on("message", raw => {
-    if (++ws.cnt > 40) return;
-    let m; try { m = JSON.parse(raw); } catch { return; }
-    if (!m || typeof m.t !== "string") return;
-    const r = ws.code ? rooms.get(ws.code) : null;
-
-    if (m.t === "create" || m.t === "join") {
-      if (!okPid(m.pid)) return send(ws, { t: "err", msg: "Ungültige Kennung." });
-      const name = clean(m.name);
-      if (!name) return send(ws, { t: "err", msg: "Bitte Namen eingeben." });
-      let room;
-      if (m.t === "create") {
-        room = { code: newCode(), status: "lobby", mode: "classic", rate: 12, rounds: 5, round: 0, history: [], duel: null, challenge: null, host: m.pid, players: [], order: [], turn: 0, level: 0, pouring: false, t0: 0, l0: 0, loser: null, hint: "" };
-        rooms.set(room.code, room);
-      } else {
-        room = rooms.get(String(m.code || ""));
-        if (!room) return send(ws, { t: "err", msg: "Diese Lobby gibt es nicht (mehr).", gone: true });
-      }
-      let p = room.players.find(x => x.id === m.pid);
-      if (!p) {
-        if (room.status !== "lobby") return send(ws, { t: "err", msg: "Das Spiel läuft schon.", gone: true });
-        if (room.players.length >= MAXP) return send(ws, { t: "err", msg: "Die Lobby ist voll (max. 6 Spieler)." });
-        p = { id: m.pid, name, losses: 0, connected: false, ws: null, skin: "blue", premium: false, st: emptySt() };
-        room.players.push(p);
-      }
-      if (p.ws && p.ws !== ws) { p.ws.code = null; try { p.ws.close(); } catch {} }
-      p.ws = ws; p.connected = true; p.name = name;
-      ws.pid = m.pid; ws.code = room.code;
-      check(room); bcast(room);
-      return;
-    }
-    if (!r) return;
-    const p = r.players.find(x => x.id === ws.pid);
-    if (!p) return;
-    const host = r.host === p.id;
-
-    if (m.t === "start" && host && r.status === "lobby" && connected(r).length >= 2) {
-      startGame(r); bcast(r);
-    } else if (m.t === "down" && r.status === "play" && !r.pouring && r.order[r.turn] === p.id) {
-      startPour(r); bcast(r);
-    } else if (m.t === "up" && r.pouring && r.order[r.turn] === p.id) {
-      endPour(r); bcast(r);
-    } else if (m.t === "again" && host && r.status === "over") {
-      nextRound(r); check(r); bcast(r);
-    } else if (m.t === "again" && host && r.status === "final") {
-      toLobby(r); check(r); bcast(r);
-    } else if (m.t === "mode" && host && r.status === "lobby" && MODES[m.mode]) {
-      r.mode = m.mode; r.rate = MODES[m.mode]; bcast(r);
-    } else if (m.t === "rounds" && host && r.status === "lobby" && ROUNDS.includes(m.n)) {
-      r.rounds = m.n; bcast(r);
-    } else if (m.t === "challenge" && r.status === "lobby" && !r.challenge && m.to !== p.id && conn(r, m.to)) {
-      r.challenge = { from: p.id, to: m.to }; r.hint = ""; bcast(r);
-    } else if (m.t === "answer" && r.status === "lobby" && r.challenge && (p.id === r.challenge.to || p.id === r.challenge.from)) {
-      const c = r.challenge; r.challenge = null; r.hint = "";
-      if (m.accept && p.id === c.to) { r.duel = [c.from, c.to]; startGame(r); }
-      else if (!m.accept && p.id === c.to) r.hint = p.name + " lehnt das Duell ab.";
-      bcast(r);
-    } else if (m.t === "skin") {
-      const k = String(m.skin);
-      if (FREE.includes(k) || (p.premium && PREM_SK.includes(k))) { p.skin = k; bcast(r); }
-    } else if (m.t === "unlock") {
-      const c = String(m.code || "").trim().slice(0, 40);
-      if (c && CODES.includes(c)) { p.premium = true; send(ws, { t: "unlocked" }); }
-      else send(ws, { t: "err", msg: "Ungültiger Premium-Code." });
-    } else if (m.t === "leave") {
-      ws.code = null;
-      drop(r, p);
-      r.players = r.players.filter(x => x.id !== p.id || r.status !== "lobby");
-      if (check(r)) bcast(r);
-    }
-  });
-
-  ws.on("close", () => {
-    clearInterval(rl);
-    const r = ws.code ? rooms.get(ws.code) : null;
-    if (!r) return;
-    const p = r.players.find(x => x.id === ws.pid);
-    if (!p || p.ws !== ws) return;
-    drop(r, p);
-    if (check(r)) bcast(r);
-  });
-});
-
-setInterval(() => {
-  wss.clients.forEach(ws => {
-    if (!ws.alive) return ws.terminate();
-    ws.alive = false; try { ws.ping(); } catch {}
-  });
-}, 25000);
-
-server.listen(PORT, () => console.log("Wasserglas läuft auf Port " + PORT));
+  <section id="vProf" hidden>
+    <button id="backHomeProf" style="width:100%;margin-bottom:10px">← Zurück</button>
+    <div class="card">
+      <label for="profName">Rufname</label>
+      <input id="profName" maxlength="14">
+      <label style="margin-top:12px">Geometrisches Siegel</label>
+      <div class="seed-grid" id="seedGrid"></div>
+      <button class="primary" id="saveProf" style="width:100%;margin-top:14px">Siegel übernehmen</button>
+    </div>
+  </section>
