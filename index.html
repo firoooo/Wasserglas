@@ -47,3 +47,131 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
 canvas#vessel{width:100%;height:280px;display:block;border-radius:16px;border:1px solid var(--line);background:#080c11}
 .valve-box{margin-top:10
+  <section id="vLobby" hidden>
+    <button id="leaveRoom" style="width:100%;margin-bottom:10px">← Raum verlassen</button>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="tag">Raumcode</span>
+        <button id="copyCode" style="padding:6px 10px;font-size:12px">Kopieren</button>
+      </div>
+      <div class="room-code" id="roomCode">0000</div>
+      <div class="roster" id="roster"></div>
+      <label>Runden</label>
+      <div class="seg" id="roundSeg"></div>
+      <label>Protokoll</label>
+      <div class="seg" id="modeSeg"></div>
+      <button class="primary" id="startGame" style="width:100%">Runde starten</button>
+    </div>
+  </section>
+
+  <section id="vGame" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <button id="abortGame" style="padding:7px 11px;font-size:12px">← Raum</button>
+      <span class="tag" id="roundTag">Runde 1/5</span>
+    </div>
+    <div class="spotlight" id="spot">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="sigil" id="spotSigil" style="width:42px;height:42px;border-radius:11px"></div>
+        <div><b id="spotName">Spieler</b><br><span class="tag" id="spotRole">Am Ventil</span></div>
+      </div>
+      <div class="timer" id="clock">6.0</div>
+    </div>
+    <canvas id="vessel" width="440" height="280"></canvas>
+    <div class="valve-box">
+      <div class="valve-track" id="valve">
+        <div class="valve-fill" id="valveFill"></div>
+        <div class="valve-label"><span>VENTIL ZIEHEN / HALTEN</span><span id="valvePct">0%</span></div>
+      </div>
+      <div class="tactics">
+        <button id="btnVent">Entlüften (Schaum −)</button>
+        <button id="btnFlip">Entlüften + Wende</button>
+      </div>
+    </div>
+    <div class="status-line" id="statusLine"></div>
+    <button class="primary" id="nextRound" hidden style="width:100%">Nächste Runde</button>
+  </section>
+
+  <section id="vFinal" hidden>
+    <div class="card">
+      <h2 id="finalTitle" style="margin:0 0 10px;font-size:19px">Abschluss</h2>
+      <div style="overflow-x:auto"><table id="finalTable"></table></div>
+      <button class="primary" id="backLobby" style="width:100%;margin-top:14px">Zurück in den Raum</button>
+    </div>
+  </section>
+
+  <section id="vStats" hidden>
+    <button id="backHomeStats" style="width:100%;margin-bottom:10px">← Zurück</button>
+    <div class="card"><div class="roster" id="statsList"></div></div>
+  </section>
+
+  <div class="err" id="err"></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const SEEDS = ["A1","B2","C3","D4","E5","F6"];
+  const MODES = [
+    {id:"valve",n:"Ventil"},
+    {id:"surge",n:"Spitze"},
+    {id:"blind",n:"Blind"}
+  ];
+
+  const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } };
+  const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
+
+  let prof = load("mk_prof",{name:"Firo",seed:"A1"});
+  let stats = load("mk_stats",{games:0,wins:0,rounds:0,losses:0,vents:0});
+  let audioOn = load("mk_audio",true);
+
+  let ws=null, myId=null, state=null, solo=false, botTimer=null;
+  let clock=6.0, lastT=performance.now(), valveHeld=false, valvePower=0;
+  let viewFoam=0, viewPress=0, shake=0, ventFlash=0;
+
+  function sigilSVG(seed, active=false){
+    const n = SEEDS.indexOf(seed);
+    const rot = (n >= 0 ? n : 0) * 60;
+    const stroke = active ? "#d97706" : "#eef2f6";
+    return `<svg width="36" height="36" viewBox="0 0 36 36" style="transform:rotate(${rot}deg)">
+      <polygon points="18,4 32,18 18,32 4,18" fill="none" stroke="${stroke}" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="7" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+      <line x1="18" y1="4" x2="18" y2="11" stroke="#d97706" stroke-width="2"/>
+    </svg>`;
+  }
+
+  let ac=null;
+  function ping(freq, dur, type="triangle", gain=.08){
+    if(!audioOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!ac) ac = new AC();
+    if(ac.state==="suspended") ac.resume();
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(gain,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+dur);
+  }
+
+  const setErr = t => { $("err").textContent = t || ""; };
+  function show(v){
+    ["vHome","vProf","vLobby","vGame","vFinal","vStats"].forEach(id=>{
+      $(id).hidden = id !== "v"+v[0].toUpperCase()+v.slice(1);
+    });
+    if(v==="home"){ $("inpName").value=prof.name; $("homeSigil").innerHTML=sigilSVG(prof.seed,true); }
+    if(v==="prof") renderProf();
+    if(v==="lobby") renderLobby();
+    if(v==="stats") renderStats();
+  }
+
+  function renderProf(){
+    $("profName").value = prof.name;
+    $("seedGrid").innerHTML = "";
+    SEEDS.forEach(s=>{
+      const b=document.createElement("button");
+      b.className="seed-btn"+(prof.seed===s?" on":"");
+      b.textContent=s;
+      b.onclick=()=>{ prof.seed=s; renderProf(); };
+      $("seedGrid").appendChild(b);
+    });
+  }
