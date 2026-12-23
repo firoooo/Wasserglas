@@ -13,7 +13,7 @@ html[data-theme=minze]{--bg:#f0f9f5;--card2:#e0f3ea;--fg:#0e3328;--mut:#53766a;-
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
-#app{max-width:460px;margin:0 auto;padding:16px 16px 28px;min-height:100svh}
+#app{max-width:460px;margin:0 auto;padding:62px 16px 100px;min-height:100svh}
 h1,h2,h3{margin:0}
 h2{font-size:26px;margin:4px 0 12px}
 h3{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px;font-weight:700}
@@ -37,7 +37,7 @@ input:focus{outline:none;border-color:var(--ac)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .row .btn{flex:1 1 28%;margin:0;padding:11px 6px;font-size:14px}
 .row .btn.sel{background:var(--ac);color:var(--acf);border-color:var(--ac)}
-#mute{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;display:grid;place-items:center;padding:0;z-index:9;box-shadow:var(--sh)}
+#mute{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;display:grid;place-items:center;padding:0;box-shadow:var(--sh);margin:0}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-160%);background:var(--fg);color:var(--bg);padding:11px 16px;border-radius:14px;z-index:20;transition:transform .35s;max-width:88vw;text-align:center;font-weight:600}
 #toast.on{transform:translate(-50%,0)}
 #msg{color:var(--bad);min-height:22px;text-align:center;margin-top:8px;font-weight:600}
@@ -49,7 +49,7 @@ input:focus{outline:none;border-color:var(--ac)}
 .rk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card2);font-weight:800;margin-right:8px}
 .rk.r1{background:#ffd54f;color:#5a3b00}.rk.r2{background:#cfd8dc;color:#2b3a42}.rk.r3{background:#e6a577;color:#4a2610}
 /* Startseite */
-#home{min-height:calc(100svh - 44px);display:flex;flex-direction:column;justify-content:center}
+#home{min-height:calc(100svh - 170px);display:flex;flex-direction:column;justify-content:center}
 .hero{text-align:center;margin:4px 0 8px}
 .hero svg{width:96px;height:96px}
 .brand{font-size:34px;font-weight:900;letter-spacing:.06em}.brand b{color:var(--ac)}
@@ -77,7 +77,7 @@ li:last-child{border:0}
 .r1{color:#1e88e5}.r2{color:#8e44ad}.r3{color:var(--gold)}
 .tier{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .tier .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:800;flex:none}
-.tier.done .n{background:var(--ok);color:#fff}.tier.cur .n{background:var(--ac);color:var(--acf)}
+.tier.done .n{background:var(--ok);color:#fff}
 .step{display:flex;gap:12px;padding:10px 0}.step .n{width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--acf);display:grid;place-items:center;font-weight:800;flex:none}
 .step p{margin:2px 0 0}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -107,8 +107,27 @@ svg.over #drops circle:nth-child(2){animation-delay:.25s}svg.over #drops circle:
 svg.over #pool{animation:grow 1.2s ease-out both}
 @keyframes grow{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
 #pool{transform-origin:100px 252px}
+
+/* Kopfzeile */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:8;height:calc(env(safe-area-inset-top,0px) + 56px);padding:env(safe-area-inset-top,0px) max(14px,calc((100vw - 460px)/2 + 14px)) 0;display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+#hbrand{display:flex;align-items:center;gap:8px}#hbrand svg{width:32px;height:32px}#hbrand span{font-size:15px;font-weight:900;letter-spacing:.08em}
+body[data-scr=home] #hbrand{visibility:hidden}
+/* Saison */
+.tier.cur{background:var(--acs);border:1.5px solid var(--ac);border-radius:14px;padding:9px 10px;margin:6px 0}
+.tier.cur .n{background:var(--card);color:var(--ac);border:2px solid var(--ac)}
+.tier.todo{opacity:.6}
+.tier .sub{margin-top:1px}
+/* Logo-Farben je Design */
+:root{--lw1:#5fd0ff;--lw2:#1769d9;--ld1:#8fe6ff;--ld2:#1e88e5}
+html[data-theme=nacht]{--lw1:#6fd8ff;--lw2:#2a7df0;--ld1:#a5eeff;--ld2:#42a5ff}
+html[data-theme=minze]{--lw1:#6fe8c4;--lw2:#0e9f7e;--ld1:#a8f5dc;--ld2:#11a884}
 </style></head><body>
 <svg id="spr" width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sdefs">
+<linearGradient id="lgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lw1)"/><stop offset="1" style="stop-color:var(--lw2)"/></linearGradient>
+<linearGradient id="lgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ld1)"/><stop offset="1" style="stop-color:var(--ld2)"/></linearGradient>
+<clipPath id="lgc"><path d="M52 62H148L138 168Q136 180 124 180H76Q64 180 62 168Z"/></clipPath>
+<symbol id="i-logo" viewBox="0 0 200 200"><path d="M100 2C100 2 84 24 84 36a16 16 0 0 0 32 0C116 24 100 2 100 2Z" fill="url(#lgd)" stroke="none"/><path d="M52 62H148L138 168Q136 180 124 180H76Q64 180 62 168Z" fill="#eaf6ff" fill-opacity=".6" stroke="none"/><g clip-path="url(#lgc)"><path d="M40 104Q70 90 100 104T160 104V190H40Z" fill="url(#lgw)" stroke="none"/></g><path d="M52 62H148L138 168Q136 180 124 180H76Q64 180 62 168Z" fill="none" style="stroke:var(--logo)" stroke-width="7" stroke-linejoin="round"/><path d="M68 76L74 160" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7" fill="none"/><circle cx="86" cy="130" r="5" fill="#fff" stroke="none"/><circle cx="114" cy="130" r="5" fill="#fff" stroke="none"/><path d="M88 146Q100 157 112 146" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></symbol>
+
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M18 14c2.7.3 4.5 2.2 4.5 5"/></symbol>
 <symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6M19 8v6M16 11h6"/></symbol>
@@ -128,18 +147,13 @@ svg.over #pool{animation:grow 1.2s ease-out both}
 <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 1.5 4.5 4 5M17 6h4c0 3-1.5 4.5-4 5M12 14v4M8 21h8"/></symbol>
 </defs></svg>
-<div id="toast"></div><button id="mute" aria-label="Ton"></button>
+<div id="topbar"><div id="hbrand"><svg viewBox="0 0 200 200"><use href="#i-logo"/></svg><span>WASSERGLAS</span></div><button id="mute" aria-label="Ton"></button></div>
+<div id="toast"></div>
 <div id="app">
 
 <div id="home">
  <div class="hero">
-  <svg viewBox="0 0 200 200" aria-label="Wasserglas-Logo"><defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff"/><stop offset="1" stop-color="#1769d9"/></linearGradient><linearGradient id="hd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe6ff"/><stop offset="1" stop-color="#1e88e5"/></linearGradient><clipPath id="hc"><path d="M52 62H148L138 168Q136 180 124 180H76Q64 180 62 168Z"/></clipPath></defs>
-  <path d="M100 2C100 2 84 24 84 36a16 16 0 0 0 32 0C116 24 100 2 100 2Z" fill="url(#hd)"/>
-  <path d="M52 62H148L138 168Q136 180 124 180H76Q64 180 62 168Z" fill="#eaf6ff" fill-opacity=".6"/>
-  <g clip-path="url(#hc)"><path d="M40 104Q70 90 100 104T160 104V190H40Z" fill="url(#hw)"/></g>
-  <path d="M52 62H148L138 168Q136 180 124 180H76Q64 180 62 168Z" fill="none" style="stroke:var(--logo)" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M68 76L74 160" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
-  <circle cx="86" cy="130" r="5" fill="#fff"/><circle cx="114" cy="130" r="5" fill="#fff"/><path d="M88 146Q100 157 112 146" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+  <svg viewBox="0 0 200 200" aria-label="Wasserglas-Logo"><use href="#i-logo"/></svg>
   <div class="brand">WASSER<b>GLAS</b></div><p class="tag">Das Spiel, bei dem man nicht überlaufen darf</p>
  </div>
  <div class="card me" id="hp" data-go="profile"></div>
@@ -399,9 +413,10 @@ function record(){
  if(st==="final"){
   var ps=room.order.map(pl).filter(Boolean),mn=Math.min.apply(null,ps.map(function(p){return p.losses}));
   var win=me.losses===mn&&ps.some(function(p){return p.losses>mn});
+  S.pours=(S.pours|0)+me.st.pours;S.water=(S.water||0)+me.st.water;S.max=Math.max(S.max||0,me.st.max);
   if(local){S.botGames=(S.botGames|0)+1;if(win)S.botWins=(S.botWins|0)+1}
   else{S.games=(S.games|0)+1;if(win)S.wins=(S.wins|0)+1;
-   S.pours=(S.pours|0)+me.st.pours;S.water=(S.water||0)+me.st.water;S.max=Math.max(S.max||0,me.st.max);
+   
    if(room.duel){S.duels=(S.duels|0)+1;if(win)S.duelWins=(S.duelWins|0)+1}
    ps.forEach(function(o){if(o.id===you)return;var h=P.h2h[o.id]||(P.h2h[o.id]={n:o.name,a:o.avatar,w:0,l:0,d:0});h.n=o.name;h.a=o.avatar;if(me.losses<o.losses)h.w++;else if(me.losses>o.losses)h.l++;else h.d++});
   }
@@ -460,7 +475,7 @@ function go(v){view=v;msg("");render();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-go]");if(t&&!room)go(t.getAttribute("data-go"))});
 function current(){if(room)return room.status==="lobby"?"lobby":room.status==="final"?"final":"game";return view}
 function render(){
- var c=current();SCR.forEach(function(s){$(s).hidden=s!==c});
+ var c=current();document.body.setAttribute("data-scr",c);SCR.forEach(function(s){$(s).hidden=s!==c});
  var f={home:rHome,profile:rProfile,stats:rStats,coll:rColl,season:rSeason,friends:rFriends,cmp:rCmp,botsetup:rBot,lobby:rLobby,game:rGame,final:rFinal}[c];if(f)f();
 }
 function pl(id){return room.players.filter(function(x){return x.id===id})[0]}
@@ -484,7 +499,7 @@ function rProfile(){
   var ok=unlockedAv(id),d=document.createElement("div"),ti=0;
   TIERS.forEach(function(t,i){if(t[0]==="av"&&t[1]===id)ti=i+1});
   d.className="item"+(id===P.avatar?" sel":"")+(ok?"":" lock");
-  d.innerHTML=av(id,48)+'<div>'+esc(AVD[id][0])+'</div>'+(ok?"":'<div class="sub">'+ic("lock")+' Stufe '+ti+'</div>');
+  d.innerHTML=av(id,48)+'<div>'+esc(AVD[id][0])+'</div>'+(ok?"":'<div class="sub">'+ic("lock")+' Saison-Stufe '+ti+'</div>');
   d.onclick=function(){if(!ok)return toast("Dieser Avatar wird im Saisonpass freigeschaltet (Stufe "+ti+").");P.avatar=id;savep();if(!local)sendProf();render()};
   $("pavs").appendChild(d);
  });
@@ -494,7 +509,7 @@ $("pname").addEventListener("input",function(){var v=$("pname").value.trim().sli
 /* ===== Statistik, Freunde, Vergleich ===== */
 function pct(a,b){return b?Math.round(100*a/b)+" %":"–"}
 function rStats(){
- var s=P.st,g=s.games|0,rows=[["Partien online",g],["Siege",(s.wins|0)+" ("+pct(s.wins|0,g)+")"],["Runden gespielt",s.rounds|0],["Runden verloren",s.losses|0],["Gegossen",((s.water||0)/100).toFixed(1)+" Gläser"],["Größter Zug",Math.round(s.max||0)+" %"],["Duelle gewonnen",(s.duelWins|0)+" von "+(s.duels|0)],["Gegen Bots",(s.botWins|0)+" Siege in "+(s.botGames|0)+" Partien"]];
+ var s=P.st,g=s.games|0,rows=[["Partien online",g],["Siege",(s.wins|0)+(g?" ("+pct(s.wins|0,g)+")":"")],["Runden gespielt",s.rounds|0],["Runden verloren",s.losses|0],["Gegossen",((s.water||0)/100).toFixed(1)+" Gläser"],["Größter Zug",Math.round(s.max||0)+" %"],["Duelle gewonnen",(s.duelWins|0)+" von "+(s.duels|0)],["Gegen Bots",(s.botWins|0)+" Siege in "+(s.botGames|0)+" Partien"]];
  $("kv").innerHTML="";rows.forEach(function(r){var li=document.createElement("li");li.appendChild(mk("span",r[0]));li.appendChild(mk("b",String(r[1])));$("kv").appendChild(li)});
  $("riv").innerHTML="";var hs=Object.keys(P.h2h).map(function(k){return P.h2h[k]}).sort(function(a,b){return (b.w+b.l+b.d)-(a.w+a.l+a.d)}).slice(0,6);
  if(!hs.length)$("riv").appendChild(mk("li","Noch keine Gegner gespielt."));
@@ -543,12 +558,13 @@ function rColl(){
  }
 }
 function rSeason(){
- seasonCheck();var m=SEAS[monthIdx()],t=tier(),d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ seasonCheck();var m=SEAS[monthIdx()],t=tier(),d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),into=P.se.xp%TIER_XP;
  $("sname").textContent="Saison: "+m[0];
  $("sinfo").innerHTML='<b>Stufe '+t+' von 20</b> · '+P.se.xp+' Saison-XP';
- $("sbar").style.width=(t>=20?100:Math.round(100*(P.se.xp%TIER_XP)/TIER_XP))+"%";
- $("sleft").textContent="Noch "+(last-d.getDate()+1)+" Tage bis zum Saisonende ("+last+"."+(d.getMonth()+1)+".). Am 1. startet eine neue Saison, deine Belohnungen behältst du.";
- var h="";for(var i=1;i<=20;i++)h+='<div class="tier '+(i<=t?"done":i===t+1?"cur":"")+'"><div class="n">'+(i<=t?ic("check"):i)+'</div><div>'+esc(rewardLabel(i))+'</div></div>';
+ $("sbar").style.width=(t>=20?100:Math.round(100*into/TIER_XP))+"%";
+ $("sleft").textContent=(t>=20?"Alle Stufen erreicht. ":into+" / "+TIER_XP+" XP bis Stufe "+(t+1)+". ")+"Noch "+(last-d.getDate()+1)+" Tage bis zum Saisonende ("+last+"."+(d.getMonth()+1)+".). Am 1. startet eine neue Saison, deine Belohnungen behältst du.";
+ var h="";for(var i=1;i<=20;i++){var st=i<=t?"done":i===t+1?"cur":"todo",sub=st==="done"?"Freigeschaltet":st==="cur"?"Nächstes Ziel · noch "+(TIER_XP-into)+" XP":"ab "+(i*TIER_XP)+" XP";
+  h+='<div class="tier '+st+'"><div class="n">'+(st==="done"?ic("check"):i)+'</div><div><div>'+esc(rewardLabel(i))+'</div><div class="sub">'+sub+'</div></div></div>'}
  $("tiers").innerHTML=h;
 }
 
@@ -584,7 +600,7 @@ function rLobby(){
  $("lc").textContent=room.code;$("pl").innerHTML="";
  room.players.forEach(function(p){
   var li=document.createElement("li"),sw=liq(p.skin).c;
-  li.innerHTML='<span class="who">'+av(p.avatar,38)+'<span><b>'+esc(p.name)+'</b>'+(p.id===room.host?' <span class="tag2">Host</span>':'')+(p.id===you?' <span class="sub">(du)</span>':'')+(p.title?'<div class="sub">„'+esc(p.title)+'“</div>':'')+'</span><i class="dot" style="background:'+sw[1]+'"></i></span>';
+  li.innerHTML='<span class="who">'+av(p.avatar,38)+'<span><b>'+esc(p.name)+'</b>'+(p.id===room.host?' <span class="tag2">Host</span>':'')+(p.id===you?' <span class="sub">(du)</span>':'')+'<div class="sub"><i class="dot" style="background:'+sw[1]+'"></i> '+esc(liq(p.skin).n)+(p.title?' · „'+esc(p.title)+'“':'')+'</div></span></span>';
   if(p.id!==you){var box=document.createElement("span");box.style.display="flex";box.style.gap="6px";
    if(!P.fr[p.id]){var fb=mk("button","","btn sec sm");fb.innerHTML=ic("userplus")+" Freund";fb.onclick=function(){send({t:"freq",to:p.id});toast("Anfrage gesendet")};box.appendChild(fb)}
    if(!ch){var cb=mk("button","","btn sec sm");cb.innerHTML=ic("bolt")+" Duell";cb.onclick=function(){send({t:"challenge",to:p.id})};box.appendChild(cb)}
