@@ -158,7 +158,7 @@ wss.on("connection", ws => {
       if (!p) {
         if (room.status !== "lobby") return send(ws, { t: "err", msg: "Das Spiel läuft schon.", gone: true });
         if (room.players.length >= MAXP) return send(ws, { t: "err", msg: "Die Lobby ist voll (max. 6 Spieler)." });
-        p = { id: m.pid, name, losses: 0, connected: false, ws: null, skin: "quelle", avatar: "🐙", title: "", prof: null, st: emptySt() };
+        p = { id: m.pid, name, losses: 0, connected: false, ws: null, skin: "quelle", avatar: "tropfi", title: "", prof: null, st: emptySt() };
         room.players.push(p);
       }
       if (p.ws && p.ws !== ws) { p.ws.code = null; try { p.ws.close(); } catch {} }
@@ -198,7 +198,7 @@ wss.on("connection", ws => {
       if (SKIN_RE.test(k)) { p.skin = k; bcast(r); }
     } else if (m.t === "prof") {
       const n = v => Math.max(0, Math.min(1e6, Number(v) | 0)), x = m.s || {};
-      p.avatar = [...String(m.avatar || "🐙")].slice(0, 2).join("");
+      p.avatar = /^[a-z0-9]{1,12}$/.test(String(m.avatar)) ? String(m.avatar) : "tropfi";
       p.title = clean(m.title).slice(0, 20);
       p.prof = { lv: n(m.lv), g: n(x.g), w: n(x.w), r: n(x.r), l: n(x.l), wa: n(x.wa), mx: n(x.mx), d: n(x.d), dw: n(x.dw) };
       bcast(r);
