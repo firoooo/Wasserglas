@@ -2,733 +2,478 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Wasserglas · Liquid Edition</title>
+<title>Wasserglas · Turbo Edition</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070d16">
 <style>
 :root{
-  --bg:#070d16;--bg2:#0d1929;--card:rgba(16,29,48,.78);--line:rgba(148,210,255,.16);
-  --fg:#eef7ff;--mut:#8aa6c1;--ac:#38bdf8;--ac2:#22d3ee;--bad:#ff4d6d;--ok:#34d399;--gold:#fbbf24;
+  --bg:#060c14;--card:rgba(15,28,46,.86);--line:rgba(148,210,255,.18);
+  --fg:#f0f8ff;--mut:#8ba7c2;--ac:#38bdf8;--ac2:#22d3ee;--bad:#ff4d6d;--gold:#fbbf24;--ok:#34d399;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#132945 0%,var(--bg) 58%);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-.app{max-width:480px;margin:0 auto;padding:14px 14px 36px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:20px;box-shadow:0 8px 24px rgba(34,211,238,.28)}
-.brand b{display:block;font-size:17px;letter-spacing:.3px}
-.brand small{color:var(--mut);font-size:12px}
-.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:17px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(12px)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.35)}
-h1{font-size:26px;margin:2px 0 4px;line-height:1.15}
-h2{font-size:20px;margin:0 0 8px}
-h3{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);margin:14px 0 7px}
-p{margin:4px 0;color:var(--mut)}
-input{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:rgba(7,13,22,.72);color:var(--fg);font:inherit;outline:none}
-input:focus{border-color:var(--ac)}
-button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 14px;cursor:pointer;transition:transform .08s ease,opacity .15s ease}
-button:active{transform:scale(.98)}
-button:disabled{opacity:.42;cursor:not-allowed}
-.btn{width:100%;background:linear-gradient(135deg,var(--ac),#0284c7);color:#04111d;box-shadow:0 8px 24px rgba(56,189,248,.25);margin:5px 0}
-.btn.sec{background:rgba(255,255,255,.05);color:var(--fg);border:1px solid var(--line);box-shadow:none}
-.btn.ghost{background:transparent;color:var(--mut);border:0;box-shadow:none;padding:8px}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.pill{padding:10px 8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--fg);font-size:13px;text-align:center}
-.pill.sel{border-color:var(--ac2);background:rgba(34,211,238,.14);color:#fff}
-.profile-bar{display:flex;align-items:center;gap:12px}
-.avatar{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.06);border:2px solid var(--ac2);position:relative;flex:0 0 auto}
-.avatar .lvl{position:absolute;bottom:-6px;right:-6px;background:var(--gold);color:#111;font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.code{font-size:44px;font-weight:900;letter-spacing:9px;text-align:center;color:var(--ac2);text-shadow:0 0 28px rgba(34,211,238,.35);margin:4px 0 10px}
-.list{display:flex;flex-direction:column;gap:7px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-.item .who{display:flex;align-items:center;gap:10px}
-.mini-av{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.07);border:1.5px solid var(--ac)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px}
-.chip.on{border-color:var(--ac2);box-shadow:0 0 16px rgba(34,211,238,.25)}
-.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 4px}
-.turn{font-size:18px;font-weight:800}
-.turn.bad{color:var(--bad)}
-.badge{font-size:12px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--mut)}
-canvas#glass{width:100%;height:310px;display:block;border-radius:20px;background:radial-gradient(circle at 50% 25%,rgba(56,189,248,.12),rgba(5,10,18,.92) 72%);border:1px solid var(--line)}
-.controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
-#pour{height:84px;font-size:20px;border-radius:18px;touch-action:none;user-select:none;background:linear-gradient(135deg,var(--ac2),#0284c7);color:#04111d}
-#pour.go{background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 0 28px rgba(52,211,153,.4)}
-#ice{width:104px;height:84px;border-radius:18px;background:rgba(186,230,253,.14);border:1px solid rgba(186,230,253,.4);color:#e0f2fe;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
-.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
-.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--gold));transition:width .12s ease}
-.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin:12px 0 6px}
-.pod{border-radius:16px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.pod.first{padding-top:20px;border-color:var(--gold);background:rgba(251,191,36,.12)}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0%,#142c4a 0%,var(--bg) 62%);color:var(--fg);font:15px/1.4 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.app{max-width:480px;margin:0 auto;padding:12px 12px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--ac2),#0284c7);display:grid;place-items:center;font-size:19px}
+.icon{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:8px 0}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(5,10,18,.75);color:var(--fg);font:inherit}
+button{font:inherit;font-weight:700;border:0;border-radius:13px;padding:12px;cursor:pointer}
+button:disabled{opacity:.4}
+.btn{width:100%;background:linear-gradient(135deg,var(--ac2),#0284c7);color:#04111d;margin:4px 0}
+.btn.sec{background:rgba(255,255,255,.06);color:var(--fg);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pill{padding:9px 6px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--fg);font-size:13px}
+.pill.sel{border-color:var(--ac2);background:rgba(34,211,238,.18)}
+.code{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--ac2)}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.spotlight{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.06);border:2px solid var(--ac2);margin:6px 0}
+.spotlight.you{box-shadow:0 0 22px rgba(34,211,238,.35)}
+.spotlight.danger{border-color:var(--bad);animation:pulse .55s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.015)}}
+.clock{font-size:20px;font-weight:900;color:var(--gold);min-width:44px;text-align:right}
+canvas#glass{width:100%;height:270px;display:block;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 50% 20%,rgba(56,189,248,.14),rgba(4,9,16,.95) 75%)}
+.ctrl{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+#pour{height:82px;font-size:19px;border-radius:16px;touch-action:none;user-select:none;background:linear-gradient(135deg,var(--ac2),#0284c7);color:#04111d}
+#pour.go{background:linear-gradient(135deg,var(--ok),#059669)}
+.side{display:flex;flex-direction:column;gap:6px}
+.side button{width:92px;height:38px;padding:0;font-size:12px;border-radius:11px;background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--line)}
+.power{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.power button{padding:8px;font-size:12px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--fg);border:1px solid var(--line)}
+.power button.on{border-color:var(--gold);color:var(--gold)}
+.shake{animation:sh .35s 3}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
 th:first-child,td:first-child{text-align:left}
-#msg{color:var(--bad);text-align:center;min-height:20px;margin-top:8px;font-weight:600}
+#msg{color:var(--bad);text-align:center;min-height:20px;margin-top:6px;font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top">
-    <div class="brand">
-      <div class="logo">💧</div>
-      <div><b>WASSERGLAS</b><small>Liquid Edition</small></div>
-    </div>
+    <div class="brand"><div class="logo">💧</div><div><b>WASSERGLAS</b><br><small style="color:var(--mut)">Turbo Edition</small></div></div>
     <div style="display:flex;gap:6px">
-      <button class="icon-btn" id="btnProfile" title="Profil & Avatar">🧑</button>
-      <button class="icon-btn" id="btnStats" title="Statistik">📊</button>
-      <button class="icon-btn" id="btnMute" title="Ton">🔊</button>
+      <button class="icon" id="btnProf">🧑</button>
+      <button class="icon" id="btnStats">📊</button>
+      <button class="icon" id="btnMute">🔊</button>
     </div>
   </div>
 
   <section id="vHome">
     <div class="card">
-      <div class="profile-bar">
-        <div class="avatar" id="homeAv">😎<span class="lvl" id="homeLvl">LV 1</span></div>
-        <div style="flex:1;min-width:0">
-          <input id="inpName" placeholder="Dein Spielername" maxlength="14" autocomplete="off">
-          <small id="homeSub" style="color:var(--mut)">Bereit für die nächste Runde</small>
-        </div>
-      </div>
-      <div class="grid2">
-        <button class="btn" id="btnCreate">Lobby erstellen</button>
-        <button class="btn sec" id="btnSolo">⚡ Solo vs. Bots</button>
+      <input id="inpName" placeholder="Dein Name" maxlength="14">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <button class="btn" id="btnCreate">Lobby</button>
+        <button class="btn sec" id="btnSolo">⚡ Solo vs Bots</button>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <input id="inpCode" placeholder="4-stelliger Code" inputmode="numeric" maxlength="4" autocomplete="off">
-        <button class="btn sec" id="btnJoin" style="width:auto;padding:0 18px;margin:0">Join</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Was ist neu</h3>
-      <div class="list">
-        <div class="item"><span>🌊 Nachschwall-Physik & Meniskus</span><span class="badge">60 FPS</span></div>
-        <div class="item"><span>🧊 Eiswürfel-Sabotage (1× pro Match)</span><span class="badge">Taktik</span></div>
-        <div class="item"><span>🎭 Avatar, Rahmen & XP-Profil</span><span class="badge">Lokal</span></div>
+        <input id="inpCode" placeholder="Code" inputmode="numeric" maxlength="4">
+        <button class="btn sec" id="btnJoin" style="width:auto;padding:0 16px;margin:0">Join</button>
       </div>
     </div>
   </section>
 
-  <section id="vProfile" hidden>
-    <button class="btn sec" id="backProfile">← Zurück</button>
+  <section id="vProf" hidden>
+    <button class="btn sec" id="backProf">← Zurück</button>
     <div class="card">
-      <h2>Profil & Avatar</h2>
-      <input id="profName" placeholder="Spielername" maxlength="14">
-      <h3>Avatar</h3>
-      <div class="row" id="avGrid" style="grid-template-columns:repeat(6,1fr)"></div>
-      <h3>Akzentfarbe</h3>
-      <div class="row" id="colGrid" style="grid-template-columns:repeat(5,1fr)"></div>
-      <h3>Rahmen</h3>
-      <div class="row" id="ringGrid"></div>
-      <button class="btn" id="saveProfile" style="margin-top:14px">Profil speichern</button>
+      <input id="profName" placeholder="Name" maxlength="14">
+      <p style="margin:10px 0 4px;color:var(--mut)">Avatar</p>
+      <div class="row" id="avRow" style="grid-template-columns:repeat(6,1fr)"></div>
+      <p style="margin:10px 0 4px;color:var(--mut)">Farbe</p>
+      <div class="row" id="colRow" style="grid-template-columns:repeat(5,1fr)"></div>
+      <button class="btn" id="saveProf" style="margin-top:12px">Speichern</button>
     </div>
   </section>
 
   <section id="vLobby" hidden>
-    <button class="btn ghost" id="leaveLobby">← Lobby verlassen</button>
+    <button class="btn sec" id="leaveLobby">← Verlassen</button>
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span class="badge">LOBBY-CODE</span>
-        <button class="btn sec" id="shareCode" style="width:auto;padding:6px 12px;margin:0;font-size:13px">Link teilen</button>
-      </div>
-      <div class="code" id="lobbyCode">4821</div>
+      <div class="code" id="lobbyCode">0000</div>
       <div class="list" id="playerList"></div>
-      <h3>Runden</h3>
+      <p style="margin:10px 0 4px;color:var(--mut)">Runden</p>
       <div class="row" id="roundRow"></div>
-      <h3>Modus</h3>
+      <p style="margin:10px 0 4px;color:var(--mut)">Modus</p>
       <div class="row" id="modeRow"></div>
-      <p id="modeDesc" style="margin-top:6px;font-size:13px"></p>
-      <button class="btn" id="startMatch" style="margin-top:14px">Match starten</button>
+      <button class="btn" id="startMatch" style="margin-top:12px">Match starten</button>
     </div>
   </section>
 
   <section id="vGame" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <button class="btn ghost" id="quitGame" style="width:auto;padding:6px 10px;margin:0">← Abbrechen</button>
-      <span class="badge" id="roundBadge">Runde 1/5</span>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="btn sec" id="quitGame" style="width:auto;padding:6px 10px;margin:0">← Stop</button>
+      <span id="roundInfo" style="color:var(--mut);font-size:13px"></span>
     </div>
-    <div class="chips" id="chips"></div>
-    <div class="hud">
-      <div class="turn" id="turnText">Du bist dran</div>
-      <span class="badge" id="flowBadge">Flow 1.0×</span>
+    <div class="spotlight" id="spot">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span id="spotAv" style="font-size:28px">😎</span>
+        <div><b id="spotName">Du</b><br><small id="spotSub" style="color:var(--mut)">Am Zug</small></div>
+      </div>
+      <div class="clock" id="clock">6.0s</div>
     </div>
-    <canvas id="glass" width="440" height="310"></canvas>
-    <div class="meter"><i id="tensionBar"></i></div>
-    <p id="hintText" style="text-align:center;min-height:22px;margin-top:8px"></p>
-    <div class="controls">
-      <button id="pour">💧 Halten zum Gießen</button>
-      <button id="ice">🧊<span>Eiswürfel</span></button>
+    <canvas id="glass" width="440" height="270"></canvas>
+    <div class="power">
+      <button data-spd="0.6" id="spdLow">🪶 Fein</button>
+      <button data-spd="1.0" id="spdMid" class="on">🌊 Normal</button>
+      <button data-spd="1.65" id="spdHigh">🔥 Turbo</button>
     </div>
-    <button class="btn" id="nextRound" hidden style="margin-top:10px">Nächste Runde</button>
+    <div class="ctrl">
+      <button id="pour">💧 HALTEN ZUM GIESSEN</button>
+      <div class="side">
+        <button id="actIce">🧊 Eis</button>
+        <button id="actRev">🔄 Wende</button>
+      </div>
+    </div>
+    <p id="hint" style="text-align:center;color:var(--gold);min-height:20px;margin:6px 0"></p>
+    <button class="btn" id="nextRound" hidden>Nächste Runde</button>
   </section>
 
   <section id="vFinal" hidden>
     <div class="card">
-      <h2 id="finalTitle">🏆 Gesamtergebnis</h2>
-      <div class="podium" id="podium"></div>
-      <h3>Match-Statistik</h3>
-      <div style="overflow-x:auto"><table id="matchTable"></table></div>
-      <button class="btn" id="backLobby" style="margin-top:14px">Zurück zur Lobby</button>
+      <h2 id="finalTitle" style="margin:0 0 8px">🏆 Ergebnis</h2>
+      <div style="overflow-x:auto"><table id="finalTable"></table></div>
+      <button class="btn" id="backLobby" style="margin-top:12px">Zurück zur Lobby</button>
     </div>
   </section>
 
   <section id="vStats" hidden>
     <button class="btn sec" id="backStats">← Zurück</button>
-    <div class="card">
-      <h2>Meine Statistik</h2>
-      <div class="list" id="statsList"></div>
-      <button class="btn ghost" id="resetStats" style="margin-top:10px">Statistik zurücksetzen</button>
-    </div>
+    <div class="card"><div class="list" id="statsList"></div></div>
   </section>
 
   <div id="msg"></div>
 </div>
-
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const AVATARS = ["😎","🦊","🦈","⚡","👑","🛸"];
-  const COLORS = [
-    {id:"cyan",hex:"#22d3ee"},
-    {id:"blue",hex:"#38bdf8"},
-    {id:"gold",hex:"#fbbf24"},
-    {id:"pink",hex:"#f472b6"},
-    {id:"mint",hex:"#34d399"}
-  ];
-  const RINGS = [
-    {id:"solid",n:"Glow"},
-    {id:"dashed",n:"Pulse"},
-    {id:"double",n:"Royal"}
-  ];
+  const AVS = ["😎","🦊","🦈","⚡","👑","🛸"];
+  const COLS = ["#22d3ee","#38bdf8","#fbbf24","#f472b6","#34d399"];
   const MODES = [
-    {id:"classic",n:"Klassisch",rate:13,hidden:false,d:"Ausgewogener Flow mit Nachschwall-Physik."},
-    {id:"fast",n:"Blitz ⚡",rate:25,hidden:false,d:"Doppeltes Tempo – Reaktionszeit zählt."},
-    {id:"hidden",n:"Blind ❓",rate:15,hidden:true,d:"Kein Pegel sichtbar. Nur Audio, Puls & Gefühl."}
+    {id:"classic",n:"Klassisch",rate:14,blind:false},
+    {id:"fast",n:"Blitz ⚡",rate:26,blind:false},
+    {id:"blind",n:"Blind ❓",rate:16,blind:true}
   ];
   const BOTS = [
-    {name:"Nova",av:"🦊",col:"#f472b6",ring:"dashed"},
-    {name:"Kairo",av:"🦈",col:"#fbbf24",ring:"double"},
-    {name:"Vex",av:"🛸",col:"#34d399",ring:"solid"}
+    {name:"Nova",av:"🦊",col:"#f472b6"},
+    {name:"Kairo",av:"🦈",col:"#fbbf24"},
+    {name:"Vex",av:"🛸",col:"#34d399"}
   ];
 
   const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } };
   const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
 
-  let profile = load("wg_prof", { name:"Firo", av:"😎", col:"#22d3ee", ring:"solid", xp:0 });
-  let stats = load("wg_stats_v2", { games:0, wins:0, rounds:0, losses:0, pours:0, water:0, max:0, ice:0 });
-  let muted = load("wg_muted", false);
+  let prof = load("wg_t_prof",{name:"Firo",av:"😎",col:"#22d3ee"});
+  let stats = load("wg_t_stats",{games:0,wins:0,rounds:0,losses:0,ice:0,rev:0});
+  let muted = load("wg_t_mute",false);
 
-  let view = "home";
-  let room = null;
-  let holding = false;
-  let lastFrame = performance.now();
-  let botTimer = null;
+  let room=null, holding=false, spd=1.0, dir=1, clock=6.0, lastT=performance.now(), botT=null;
+  const st = { level:0, vel:0, wave:0, wVel:0, over:false, loser:null, used:new Set(), parts:[], pen:false };
 
-  const phys = {
-    level: 0, vel: 0, wave: 0, waveVel: 0, flow: 1,
-    iceUsed: new Set(), particles: [],
-    bubbles: Array.from({length:14}, () => ({
-      x: Math.random(), y: Math.random(), r: 1.5 + Math.random()*3, s: .15 + Math.random()*.35
-    })),
-    over: false, loser: null
-  };
-
-  let ctx = null, noiseGain = null, noiseFilter = null;
-  function ensureAudio(){
+  let ac=null, ng=null, nf=null;
+  function au(){
     if(muted) return null;
-    if(!ctx){
+    if(!ac){
       const AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return null;
-      ctx = new AC();
-      const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for(let i=0;i<data.length;i++) data[i] = Math.random()*2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buf; src.loop = true;
-      noiseFilter = ctx.createBiquadFilter();
-      noiseFilter.type = "bandpass"; noiseFilter.frequency.value = 650; noiseFilter.Q.value = 1.2;
-      noiseGain = ctx.createGain(); noiseGain.gain.value = 0;
-      src.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(ctx.destination);
-      src.start();
+      ac = new AC();
+      const b = ac.createBuffer(1,ac.sampleRate,ac.sampleRate), d = b.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      const s = ac.createBufferSource(); s.buffer=b; s.loop=true;
+      nf = ac.createBiquadFilter(); nf.type="bandpass"; nf.frequency.value=600;
+      ng = ac.createGain(); ng.gain.value=0;
+      s.connect(nf); nf.connect(ng); ng.connect(ac.destination); s.start();
     }
-    if(ctx.state === "suspended") ctx.resume();
-    return ctx;
+    if(ac.state==="suspended") ac.resume();
+    return ac;
   }
-  function setPourAudio(on, level){
-    const a = ensureAudio();
-    if(!a || !noiseGain) return;
-    noiseGain.gain.setTargetAtTime(on ? .18 : 0, a.currentTime, .04);
-    noiseFilter.frequency.setTargetAtTime(520 + level*9, a.currentTime, .05);
+  function audioPour(on,lvl){
+    const a=au(); if(!a||!ng) return;
+    ng.gain.setTargetAtTime(on?.18:0,a.currentTime,.04);
+    nf.frequency.setTargetAtTime(480+lvl*10*spd,a.currentTime,.05);
   }
-  function beep(freq, dur, type="sine", vol=.12){
-    const a = ensureAudio();
-    if(!a) return;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, a.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, a.currentTime + dur);
-    o.connect(g); g.connect(a.destination);
-    o.start(); o.stop(a.currentTime + dur);
+  function tone(f,d,t="sine",v=.12){
+    const a=au(); if(!a) return;
+    const o=a.createOscillator(), g=a.createGain();
+    o.type=t; o.frequency.value=f; g.gain.setValueAtTime(v,a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+d);
   }
-  function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch{} }
-
-  const levelOf = () => Math.floor(profile.xp / 120) + 1;
-  const setMsg = t => { $("msg").textContent = t || ""; };
+  const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch{} };
+  const msg = t => { $("msg").textContent=t||""; };
+  const ap = () => room.players[room.turn];
 
   function show(v){
-    view = v;
-    ["vHome","vProfile","vLobby","vGame","vFinal","vStats"].forEach(id => {
-      $(id).hidden = id !== "v" + v[0].toUpperCase() + v.slice(1);
+    ["vHome","vProf","vLobby","vGame","vFinal","vStats"].forEach(id=>{
+      $(id).hidden = id !== "v"+v[0].toUpperCase()+v.slice(1);
     });
-    if(v === "home") renderHome();
-    if(v === "profile") renderProfile();
-    if(v === "lobby") renderLobby();
-    if(v === "stats") renderStats();
+    if(v==="home") $("inpName").value=prof.name;
+    if(v==="prof") renderProf();
+    if(v==="lobby") renderLobby();
+    if(v==="stats") renderStats();
   }
 
-  function applyRing(el, ring, col){
-    el.style.borderColor = col;
-    el.style.borderStyle = ring === "dashed" ? "dashed" : "solid";
-    el.style.boxShadow = ring === "double" ? `0 0 0 3px rgba(251,191,36,.35),0 0 18px ${col}55` : `0 0 14px ${col}44`;
-  }
-
-  function renderHome(){
-    $("inpName").value = profile.name;
-    $("homeAv").firstChild.textContent = profile.av;
-    $("homeLvl").textContent = "LV " + levelOf();
-    applyRing($("homeAv"), profile.ring, profile.col);
-    $("homeSub").textContent = `${stats.wins} Siege · ${stats.games} Matches · ${profile.xp} XP`;
-  }
-
-  function renderProfile(){
-    $("profName").value = profile.name;
-    $("avGrid").innerHTML = "";
-    AVATARS.forEach(a => {
-      const b = document.createElement("button");
-      b.className = "pill" + (profile.av === a ? " sel" : "");
-      b.textContent = a;
-      b.onclick = () => { profile.av = a; renderProfile(); };
-      $("avGrid").appendChild(b);
+  function renderProf(){
+    $("profName").value=prof.name;
+    $("avRow").innerHTML="";
+    AVS.forEach(a=>{
+      const b=document.createElement("button"); b.className="pill"+(prof.av===a?" sel":""); b.textContent=a;
+      b.onclick=()=>{ prof.av=a; renderProf(); }; $("avRow").appendChild(b);
     });
-    $("colGrid").innerHTML = "";
-    COLORS.forEach(c => {
-      const b = document.createElement("button");
-      b.className = "pill" + (profile.col === c.hex ? " sel" : "");
-      b.textContent = "●";
-      b.style.color = c.hex;
-      b.onclick = () => { profile.col = c.hex; renderProfile(); };
-      $("colGrid").appendChild(b);
-    });
-    $("ringGrid").innerHTML = "";
-    RINGS.forEach(r => {
-      const b = document.createElement("button");
-      b.className = "pill" + (profile.ring === r.id ? " sel" : "");
-      b.textContent = r.n;
-      b.onclick = () => { profile.ring = r.id; renderProfile(); };
-      $("ringGrid").appendChild(b);
+    $("colRow").innerHTML="";
+    COLS.forEach(c=>{
+      const b=document.createElement("button"); b.className="pill"+(prof.col===c?" sel":""); b.textContent="●"; b.style.color=c;
+      b.onclick=()=>{ prof.col=c; renderProf(); }; $("colRow").appendChild(b);
     });
   }
 
-  function createRoom(solo, code){
-    const n = ($("inpName").value || profile.name || "Firo").trim().slice(0,14);
-    profile.name = n; save("wg_prof", profile);
-    const players = [{
-      id:"you", name:n, av:profile.av, col:profile.col, ring:profile.ring,
-      bot:false, losses:0, pours:0, water:0, max:0, time:0
-    }];
-    if(solo){
-      BOTS.slice(0,2).forEach((b,i) => players.push({
-        id:"bot"+i, name:b.name, av:b.av, col:b.col, ring:b.ring,
-        bot:true, losses:0, pours:0, water:0, max:0, time:0
-      }));
-    }
-    room = {
-      code: code || String(1000 + Math.floor(Math.random()*9000)),
-      mode:"classic", rounds:5, round:0, turn:0,
-      players, history:[], status:"lobby", solo
-    };
+  function makeRoom(solo,code){
+    prof.name=($("inpName").value||prof.name||"Firo").trim().slice(0,14); save("wg_t_prof",prof);
+    const players=[{id:"you",name:prof.name,av:prof.av,col:prof.col,bot:false,losses:0,pours:0}];
+    if(solo) BOTS.slice(0,2).forEach((b,i)=>players.push({id:"b"+i,name:b.name,av:b.av,col:b.col,bot:true,losses:0,pours:0}));
+    room={code:code||String(1000+Math.floor(Math.random()*9000)),rounds:5,round:0,mode:"classic",turn:0,status:"lobby",players};
     show("lobby");
   }
 
   function renderLobby(){
-    $("lobbyCode").textContent = room.code;
-    $("playerList").innerHTML = "";
-    room.players.forEach(p => {
-      const row = document.createElement("div");
-      row.className = "item";
-      row.innerHTML = `<div class="who"><div class="mini-av" style="border-color:${p.col}">${p.av}</div><div><b>${p.name}</b><br><small style="color:var(--mut)">${p.bot?"KI-Bot":"Bereit"}</small></div></div><span class="badge">${p.id==="you"?"HOST":"PLAYER"}</span>`;
-      $("playerList").appendChild(row);
+    $("lobbyCode").textContent=room.code;
+    $("playerList").innerHTML=room.players.map(p=>`<div class="item"><span>${p.av} <b>${p.name}</b></span><small style="color:var(--mut)">${p.bot?"BOT":"HOST/SPIELER"}</small></div>`).join("");
+    $("roundRow").innerHTML="";
+    [3,5,10].forEach(n=>{
+      const b=document.createElement("button"); b.className="pill"+(room.rounds===n?" sel":""); b.textContent=n+" Runden";
+      b.onclick=()=>{ room.rounds=n; renderLobby(); }; $("roundRow").appendChild(b);
     });
-    $("roundRow").innerHTML = "";
-    [3,5,10].forEach(n => {
-      const b = document.createElement("button");
-      b.className = "pill" + (room.rounds===n?" sel":"");
-      b.textContent = n + " Runden";
-      b.onclick = () => { room.rounds = n; renderLobby(); };
-      $("roundRow").appendChild(b);
+    $("modeRow").innerHTML="";
+    MODES.forEach(m=>{
+      const b=document.createElement("button"); b.className="pill"+(room.mode===m.id?" sel":""); b.textContent=m.n;
+      b.onclick=()=>{ room.mode=m.id; renderLobby(); }; $("modeRow").appendChild(b);
     });
-    $("modeRow").innerHTML = "";
-    MODES.forEach(m => {
-      const b = document.createElement("button");
-      b.className = "pill" + (room.mode===m.id?" sel":"");
-      b.textContent = m.n;
-      b.onclick = () => { room.mode = m.id; renderLobby(); };
-      $("modeRow").appendChild(b);
-    });
-    const curMode = MODES.find(m => m.id===room.mode) || MODES[0];
-    $("modeDesc").textContent = curMode.d;
-    $("startMatch").disabled = room.players.length < 2;
-  }
-
-  function startMatch(){
-    room.round = 0; room.history = [];
-    room.players.forEach(p => { p.losses=0; p.pours=0; p.water=0; p.max=0; p.time=0; });
-    phys.iceUsed.clear();
-    nextRound();
+    $("startMatch").disabled=room.players.length<2;
   }
 
   function nextRound(){
-    clearTimeout(botTimer);
-    room.round++;
-    room.turn = (room.round - 1) % room.players.length;
-    room.status = "play";
-    phys.level = 0; phys.vel = 0; phys.wave = 0; phys.waveVel = 0;
-    phys.flow = 1; phys.particles = []; phys.over = false; phys.loser = null;
-    holding = false;
-    setPourAudio(false, 0);
-    show("game");
-    renderGameHUD();
-    scheduleBot();
+    clearTimeout(botT);
+    room.round++; room.turn=(room.round-1)%room.players.length; room.status="play";
+    dir=1; clock=6.0; holding=false; spd=1.0;
+    st.level=0; st.vel=0; st.wave=0; st.wVel=0; st.over=false; st.loser=null; st.used.clear(); st.parts=[]; st.pen=false;
+    audioPour(false,0);
+    document.querySelectorAll(".power button").forEach(b=>b.classList.toggle("on",Number(b.dataset.spd)===1.0));
+    show("game"); syncHUD(); queueBot();
   }
 
-  function activePlayer(){ return room.players[room.turn]; }
-
-  function renderGameHUD(){
-    const curMode = MODES.find(m => m.id===room.mode) || MODES[0];
-    $("roundBadge").textContent = `Runde ${room.round}/${room.rounds} · ${curMode.n}`;
-    $("chips").innerHTML = "";
-    room.players.forEach((p,i) => {
-      const c = document.createElement("div");
-      c.className = "chip" + (i===room.turn && room.status==="play" ? " on" : "");
-      c.style.borderColor = i===room.turn ? p.col : "";
-      c.textContent = `${p.av} ${p.name} · ${p.losses}💦`;
-      $("chips").appendChild(c);
-    });
-    const ap = activePlayer();
-    const t = $("turnText");
-    if(room.status === "over"){
-      t.className = "turn bad";
-      t.textContent = `💦 ${phys.loser.name} lässt überlaufen!`;
-    }else{
-      t.className = "turn";
-      t.textContent = ap.id === "you" ? "Du bist dran!" : `${ap.name} gießt …`;
-    }
-    $("flowBadge").textContent = `Flow ${phys.flow.toFixed(1)}×`;
-    const isYou = ap.id === "you" && room.status === "play";
-    $("pour").disabled = !isYou && !holding;
-    $("pour").className = holding ? "go" : "";
-    $("ice").disabled = !isYou || phys.iceUsed.has("you");
-    $("nextRound").hidden = room.status !== "over";
-    $("nextRound").textContent = room.round >= room.rounds ? "Gesamtergebnis anzeigen" : "Nächste Runde";
-  }
-
-  function spawnSplash(x, y, col, count=18){
-    for(let i=0;i<count;i++){
-      const ang = -Math.PI * Math.random();
-      const spd = 70 + Math.random()*190;
-      phys.particles.push({
-        x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 40,
-        r: 2 + Math.random()*4, life: 1, col
-      });
+  function syncHUD(){
+    const p=ap(), m=MODES.find(x=>x.id===room.mode)||MODES[0];
+    $("roundInfo").textContent=`Runde ${room.round}/${room.rounds} · ${m.n} · ${dir>0?"↻":"↺"}`;
+    const sp=$("spot");
+    sp.style.borderColor=st.over?"var(--bad)":p.col;
+    sp.className="spotlight"+(p.id==="you"?" you":"")+(st.level>=75&&!st.over?" danger":"");
+    $("spotAv").textContent=p.av;
+    $("spotName").textContent=p.id==="you"?`${p.name} (DU)`:p.name;
+    $("spotSub").textContent=st.over?`💦 ${st.loser.name} hat verloren!`:(p.id==="you"?"HALTEN & STEUERN":"Am Zug …");
+    const mine=p.id==="you"&&room.status==="play";
+    $("pour").disabled=!mine&&!holding;
+    $("pour").className=holding?"go":"";
+    $("actIce").disabled=!mine||st.used.has("ice");
+    $("actRev").disabled=!mine||st.used.has("rev");
+    $("nextRound").hidden=room.status!=="over";
+    $("nextRound").textContent=room.round>=room.rounds?"Gesamtergebnis":"Nächste Runde";
+  }  function splash(col, n=22){
+    for(let i=0;i<n;i++){
+      const a = -Math.PI*Math.random(), v = 60+Math.random()*180;
+      st.parts.push({x:220,y:95,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,r:2+Math.random()*3.5,life:1,col});
     }
   }
 
-  function commitPour(amount, ms, player){
-    player.pours++; player.water += amount;
-    player.max = Math.max(player.max, amount); player.time += ms;
-    if(player.id === "you"){
-      stats.pours++; stats.water += amount; stats.max = Math.max(stats.max, amount);
-      profile.xp += 12;
-      save("wg_stats_v2", stats); save("wg_prof", profile);
-    }
+  function advanceTurn(){
+    const n = room.players.length;
+    room.turn = (room.turn + dir + n) % n;
+    clock = 6.0; st.pen = false;
+    syncHUD(); queueBot();
   }
 
-  function triggerOverflow(player){
-    holding = false;
-    setPourAudio(false, 0);
-    phys.level = 100; phys.over = true; phys.loser = player;
-    room.status = "over";
-    player.losses++;
-    room.history.push({ round: room.round, loser: player.name });
-    beep(140, .45, "sawtooth", .18);
-    vib([180,70,220]);
-    spawnSplash(220, 105, player.col, 34);
-
-    if(player.id === "you") stats.losses++;
-    stats.rounds++;
-    if(room.round >= room.rounds){
+  function overflow(p){
+    holding=false; audioPour(false,0); clearTimeout(botT);
+    st.level=100; st.over=true; st.loser=p; room.status="over";
+    p.losses++;
+    $("glass").classList.add("shake");
+    setTimeout(()=>$("glass").classList.remove("shake"),1100);
+    tone(130,.5,"sawtooth",.2); vib([200,80,220]); splash(p.col,36);
+    stats.rounds++; if(p.id==="you") stats.losses++;
+    if(room.round>=room.rounds){
       stats.games++;
-      const minL = Math.min(...room.players.map(p => p.losses));
-      const me = room.players.find(p => p.id === "you");
-      if(me && me.losses === minL){ stats.wins++; profile.xp += 45; }
+      const minL = Math.min(...room.players.map(x=>x.losses));
+      const me = room.players.find(x=>x.id==="you");
+      if(me && me.losses===minL) stats.wins++;
     }
-    save("wg_stats_v2", stats); save("wg_prof", profile);
-    renderGameHUD();
+    save("wg_t_stats",stats);
+    $("hint").textContent=`💦 ${p.name} lässt überlaufen!`;
+    syncHUD();
   }
 
-  let pourStart = 0, pourBase = 0;
-  function startPour(){
-    const ap = activePlayer();
-    if(!room || room.status!=="play" || ap.id!=="you" || holding) return;
-    holding = true; pourStart = performance.now(); pourBase = phys.level;
-    phys.flow = 1; phys.waveVel += 6;
-    $("hintText").textContent = "Achtung: Nachschwall einkalkulieren!";
-    renderGameHUD();
+  let pStart=0, pBase=0;
+  function downPour(){
+    const p=ap();
+    if(!room||room.status!=="play"||p.id!=="you"||holding) return;
+    holding=true; pStart=performance.now(); pBase=st.level;
+    st.wVel+=7; $("hint").textContent="Nachschwall bedenken!"; syncHUD();
   }
 
-  function stopPour(){
+  function upPour(){
     if(!holding) return;
-    holding = false;
-    setPourAudio(false, 0);
-    const ms = Math.min(8000, performance.now() - pourStart);
-    const delta = Math.max(0, phys.level - pourBase);
-    const ap = activePlayer();
-    if(delta < 4 && !phys.over){
-      phys.level = pourBase;
-      $("hintText").textContent = "Zu wenig gegossen – Zug zählt nicht.";
-      renderGameHUD();
-      return;
-    }
-    commitPour(delta, ms, ap);
-    phys.vel += Math.min(18, delta * .45);
-    phys.waveVel += 9;
-    beep(640, .12, "triangle", .09);
-    if(!phys.over){
-      room.turn = (room.turn + 1) % room.players.length;
-      $("hintText").textContent = "";
-      renderGameHUD();
-      scheduleBot();
-    }
+    holding=false; audioPour(false,0);
+    const p=ap(), delta=st.level-pBase;
+    if(delta<4 && !st.over){ st.level=pBase; $("hint").textContent="Zu wenig gegossen."; syncHUD(); return; }
+    p.pours++;
+    st.vel += Math.min(18, delta*.45);
+    st.wVel += 10;
+    tone(660,.12,"triangle",.1);
+    if(!st.over){ $("hint").textContent=""; advanceTurn(); }
   }
 
-  function useIce(){
-    const ap = activePlayer();
-    if(!room || room.status!=="play" || ap.id!=="you" || phys.iceUsed.has("you")) return;
-    phys.iceUsed.add("you");
-    stats.ice++; save("wg_stats_v2", stats);
-    phys.level = Math.min(100, phys.level + 11);
-    phys.waveVel += 14;
-    beep(1240, .18, "sine", .14);
-    spawnSplash(220, 120, "#bae6fd", 18);
-    $("hintText").textContent = "🧊 Eiswürfel versenkt! Pegel +11 %.";
-    if(phys.level >= 100) triggerOverflow(ap);
-    else {
-      room.turn = (room.turn + 1) % room.players.length;
-      renderGameHUD();
-      scheduleBot();
-    }
+  function doIce(){
+    const p=ap();
+    if(!room||room.status!=="play"||p.id!=="you"||st.used.has("ice")) return;
+    st.used.add("ice"); stats.ice++; save("wg_t_stats",stats);
+    st.level=Math.min(100,st.level+12); st.wVel+=14;
+    tone(1200,.16,"sine",.14); splash("#bae6fd",16);
+    $("hint").textContent="🧊 Eiswürfel! +12 %";
+    if(st.level>=100) overflow(p); else advanceTurn();
   }
 
-  function scheduleBot(){
-    clearTimeout(botTimer);
-    if(!room || room.status!=="play") return;
-    const ap = activePlayer();
-    if(!ap.bot) return;
-    botTimer = setTimeout(() => {
-      if(!room || room.status!=="play") return;
-      const curMode = MODES.find(m => m.id===room.mode) || MODES[0];
-      const risk = Math.max(6, Math.min(24, (100 - phys.level) * (.22 + Math.random()*.35)));
-      const dur = (risk / curMode.rate) * 1000;
-      holding = true; phys.waveVel += 5;
-      renderGameHUD();
-      botTimer = setTimeout(() => {
-        holding = false;
-        phys.level += risk; phys.vel += 6;
-        commitPour(risk, dur, ap);
-        if(phys.level >= 100){ triggerOverflow(ap); return; }
-        room.turn = (room.turn + 1) % room.players.length;
-        renderGameHUD();
-        scheduleBot();
-      }, Math.min(1800, dur));
-    }, 900);
+  function doRev(){
+    const p=ap();
+    if(!room||room.status!=="play"||p.id!=="you"||st.used.has("rev")) return;
+    st.used.add("rev"); stats.rev++; save("wg_t_stats",stats);
+    dir*=-1; tone(520,.14,"square",.08);
+    $("hint").textContent="🔄 Richtung gedreht!";
+    advanceTurn();
+  }
+
+  function queueBot(){
+    clearTimeout(botT);
+    if(!room||room.status!=="play") return;
+    const p=ap(); if(!p.bot) return;
+    botT=setTimeout(()=>{
+      if(!room||room.status!=="play") return;
+      if(!st.used.has("ice") && st.level<65 && Math.random()<.22){
+        st.used.add("ice"); st.level=Math.min(100,st.level+12); splash("#bae6fd",14);
+        $("hint").textContent=`${p.name} wirft 🧊 Eis!`;
+        if(st.level>=100) return overflow(p);
+        return advanceTurn();
+      }
+      const add=Math.max(6,Math.min(22,(100-st.level)*(.22+Math.random()*.3)));
+      holding=true; st.wVel+=6; syncHUD();
+      botT=setTimeout(()=>{
+        holding=false; st.level+=add; st.vel+=6; p.pours++;
+        if(st.level>=100) return overflow(p);
+        $("hint").textContent=""; advanceTurn();
+      },750+Math.random()*650);
+    },850);
   }
 
   function renderFinal(){
-    const sorted = [...room.players].sort((a,b) => a.losses - b.losses || a.name.localeCompare(b.name));
-    const medals = ["🥇","🥈","🥉"];
-    $("podium").innerHTML = "";
-    [sorted[1], sorted[0], sorted[2]].filter(Boolean).forEach(p => {
-      const rank = sorted.indexOf(p);
-      const d = document.createElement("div");
-      d.className = "pod" + (rank===0?" first":"");
-      d.innerHTML = `<div style="font-size:24px">${medals[rank]||""}</div><div style="font-size:28px">${p.av}</div><b>${p.name}</b><br><small style="color:var(--mut)">${p.losses}× verloren</small>`;
-      $("podium").appendChild(d);
-    });
-    let html = "<tr><th>Spieler</th><th>Verl.</th><th>Züge</th><th>Max</th><th>Zeit</th></tr>";
-    sorted.forEach(p => {
-      html += `<tr><td>${p.av} ${p.name}</td><td>${p.losses}</td><td>${p.pours}</td><td>${Math.round(p.max)}%</td><td>${(p.time/1000).toFixed(1)}s</td></tr>`;
-    });
-    $("matchTable").innerHTML = html;
-    show("final");
+    const list=[...room.players].sort((a,b)=>a.losses-b.losses);
+    const med=["🥇","🥈","🥉"];
+    $("finalTitle").textContent=`${med[0]||"🏆"} ${list[0].name} gewinnt!`;
+    $("finalTable").innerHTML="<tr><th>Platz</th><th>Spieler</th><th>Verl.</th><th>Züge</th></tr>"+
+      list.map((p,i)=>`<tr><td>${med[i]||i+1}</td><td>${p.av} ${p.name}</td><td>${p.losses}</td><td>${p.pours}</td></tr>`).join("");
+    show("vFinal".slice(1).toLowerCase());
   }
 
   function renderStats(){
-    const wr = stats.games ? Math.round(stats.wins / stats.games * 100) : 0;
-    const rows = [
-      ["Level & XP", `LV ${levelOf()} (${profile.xp} XP)`],
-      ["Matches / Siege", `${stats.games} / ${stats.wins} (${wr}%)`],
-      ["Runden gespielt / verloren", `${stats.rounds} / ${stats.losses}`],
-      ["Gegossen gesamt", `${(stats.water/100).toFixed(2)} Gläser`],
-      ["Größter Zug", `${Math.round(stats.max)} %`],
-      ["Eiswürfel geworfen", `${stats.ice}`]
-    ];
-    $("statsList").innerHTML = rows.map(([k,v]) => `<div class="item"><span>${k}</span><b>${v}</b></div>`).join("");
-  }
-
-  const canvas = $("glass"), g = canvas.getContext("2d");
-  function frame(now){
-    const dt = Math.min(.05, (now - lastFrame)/1000);
-    lastFrame = now;
-
-    if(room && (room.status === "play" || room.status === "over")){
-      const curMode = MODES.find(m => m.id===room.mode) || MODES[0];
-      const ap = activePlayer();
-      if(holding && room.status === "play"){
-        phys.flow = Math.min(2.2, phys.flow + dt * .55);
-        phys.level += curMode.rate * phys.flow * dt;
-        phys.waveVel += Math.sin(now*.04) * 18 * dt;
-        if(ap.id === "you") setPourAudio(true, phys.level);
-        if(phys.level >= 100) triggerOverflow(ap);
-      }else{
-        phys.flow = Math.max(1, phys.flow - dt * 1.4);
-        if(Math.abs(phys.vel) > .05 && room.status === "play"){
-          phys.level = Math.min(100, phys.level + phys.vel * dt);
-          phys.vel *= Math.pow(.12, dt);
-          if(phys.level >= 100) triggerOverflow(ap);
+    const wr=stats.games?Math.round(stats.wins/stats.games*100):0;
+    const rows=[["Matches / Siege",`${stats.games} / ${stats.wins} (${wr}%)`],["Runden / Verloren",`${stats.rounds} / ${stats.losses}`],["Eis / Wenden",`${stats.ice} / ${stats.rev}`]];
+    $("statsList").innerHTML=rows.map(([k,v])=>`<div class="item"><span>${k}</span><b>${v}</b></div>`).join("");
+  }  const cv=$("glass"), ctx2=cv.getContext("2d");
+  function loop(now){
+    const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+    if(room&&(room.status==="play"||room.status==="over")){
+      const p=ap(), m=MODES.find(x=>x.id===room.mode)||MODES[0];
+      if(room.status==="play"&&!holding){
+        clock=Math.max(0,clock-dt);
+        $("clock").textContent=clock.toFixed(1)+"s";
+        if(clock<=0 && !st.pen){
+          st.pen=true; st.level=Math.min(100,st.level+10); st.wVel+=12;
+          tone(220,.25,"sawtooth",.15);
+          $("hint").textContent=`⏱️ Zeit abgelaufen! ${p.name} +10 %`;
+          if(st.level>=100) overflow(p); else advanceTurn();
         }
       }
-      phys.waveVel += (-phys.wave * 32 - phys.waveVel * 4.5) * dt;
-      phys.wave += phys.waveVel * dt;
-
-      const tension = Math.min(100, Math.max(0, (phys.level - 55) * 2.2));
-      $("tensionBar").style.width = tension + "%";
-      $("flowBadge").textContent = `Flow ${phys.flow.toFixed(1)}×`;
-
-      g.clearRect(0,0,canvas.width,canvas.height);
-      const gx=125, gy=54, gw=190, gh=216, r=24;
-      const hidden = curMode.hidden && room.status === "play";
-      const fillRatio = hidden ? 0 : Math.min(1, phys.level/100);
-      const waterTop = gy + gh - gh * fillRatio;
-
-      g.save();
-      g.beginPath(); g.roundRect(gx, gy, gw, gh, [6,6,r,r]);
-      g.fillStyle = "rgba(255,255,255,.04)"; g.fill(); g.clip();
-
-      if(!hidden && fillRatio > 0){
-        const grad = g.createLinearGradient(0, waterTop, 0, gy+gh);
-        grad.addColorStop(0, ap.col + "dd"); grad.addColorStop(1, "#0369a1ee");
-        g.fillStyle = grad;
-        g.beginPath(); g.moveTo(gx, gy+gh);
-        for(let x=0; x<=gw; x+=8){
-          const amp = (holding ? 7 : 3) + Math.min(10, Math.abs(phys.wave)*1.3);
-          const wy = waterTop + Math.sin(x*.045 + now*.007 + phys.wave) * amp;
-          g.lineTo(gx+x, wy);
-        }
-        g.lineTo(gx+gw, gy+gh); g.closePath(); g.fill();
-
-        if(phys.level >= 80){
-          g.strokeStyle = "#fef08a"; g.lineWidth = 3;
-          g.beginPath(); g.moveTo(gx, waterTop); g.lineTo(gx+gw, waterTop); g.stroke();
-        }
-
-        phys.bubbles.forEach(b => {
-          b.y -= b.s * dt * (holding ? 2.4 : 1);
-          if(b.y < 0){ b.y = 1; b.x = Math.random(); }
-          const by = gy + gh - b.y * gh * fillRatio;
-          if(by > waterTop + 4){
-            g.fillStyle = "rgba(255,255,255,.35)";
-            g.beginPath(); g.arc(gx + b.x*gw, by, b.r, 0, Math.PI*2); g.fill();
-          }
-        });
+      if(holding && room.status==="play"){
+        st.level += m.rate * spd * dt;
+        st.wVel += Math.sin(now*.04)*16*dt;
+        if(p.id==="you") audioPour(true,st.level);
+        if(st.level>=100) overflow(p);
+      }else if(Math.abs(st.vel)>.05 && room.status==="play"){
+        st.level=Math.min(100,st.level+st.vel*dt); st.vel*=Math.pow(.12,dt);
+        if(st.level>=100) overflow(p);
       }
+      st.wVel+=(-st.wave*34-st.wVel*4.5)*dt; st.wave+=st.wVel*dt;
 
-      if(holding && room.status === "play"){
-        const beamW = 6 + phys.flow * 4;
-        g.fillStyle = ap.col;
-        g.fillRect(gx + gw/2 - beamW/2, 0, beamW, waterTop + 6);
+      ctx2.clearRect(0,0,cv.width,cv.height);
+      const gx=128,gy=42,gw=184,gh=198,r=22;
+      const ratio=m.blind&&room.status==="play"?0:Math.min(1,st.level/100);
+      const top=gy+gh-gh*ratio;
+
+      ctx2.save();
+      ctx2.beginPath(); ctx2.roundRect(gx,gy,gw,gh,[6,6,r,r]); ctx2.clip();
+      if(ratio>0){
+        ctx2.fillStyle=p.col+"cc";
+        ctx2.beginPath(); ctx2.moveTo(gx,gy+gh);
+        for(let x=0;x<=gw;x+=8){
+          const amp=(holding?7:3)+Math.min(9,Math.abs(st.wVel)*.8);
+          ctx2.lineTo(gx+x,top+Math.sin(x*.05+now*.007+st.wave)*amp);
+        }
+        ctx2.lineTo(gx+gw,gy+gh); ctx2.closePath(); ctx2.fill();
+        if(st.level>=75){ ctx2.strokeStyle="#ff4d6d"; ctx2.lineWidth=3; ctx2.beginPath(); ctx2.moveTo(gx,top); ctx2.lineTo(gx+gw,top); ctx2.stroke(); }
       }
-      g.restore();
+      if(holding&&room.status==="play"){ ctx2.fillStyle=p.col; ctx2.fillRect(gx+gw/2-(4+spd*4),0,8+spd*8,top+6); }
+      ctx2.restore();
 
-      g.strokeStyle = phys.over ? "#ff4d6d" : "rgba(186,230,253,.55)";
-      g.lineWidth = 3;
-      g.beginPath(); g.roundRect(gx, gy, gw, gh, [6,6,r,r]); g.stroke();
+      ctx2.strokeStyle=st.over?"#ff4d6d":"rgba(240,248,255,.6)"; ctx2.lineWidth=3;
+      ctx2.beginPath(); ctx2.roundRect(gx,gy,gw,gh,[6,6,r,r]); ctx2.stroke();
 
-      g.fillStyle = "rgba(255,255,255,.11)";
-      g.fillRect(gx+14, gy+12, 10, gh-28);
-
-      phys.particles = phys.particles.filter(p => p.life > 0);
-      phys.particles.forEach(p => {
-        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.life -= dt * 1.4;
-        g.globalAlpha = Math.max(0, p.life);
-        g.fillStyle = p.col;
-        g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI*2); g.fill();
+      st.parts=st.parts.filter(pt=>pt.life>0);
+      st.parts.forEach(pt=>{
+        pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vy+=420*dt; pt.life-=dt*1.5;
+        ctx2.globalAlpha=Math.max(0,pt.life); ctx2.fillStyle=pt.col;
+        ctx2.beginPath(); ctx2.arc(pt.x,pt.y,pt.r,0,Math.PI*2); ctx2.fill();
       });
-      g.globalAlpha = 1;
+      ctx2.globalAlpha=1;
 
-      g.fillStyle = "#eef7ff";
-      g.font = "800 22px system-ui,sans-serif";
-      g.textAlign = "center";
-      g.fillText(hidden ? "❓ BLIND" : `${Math.min(100, Math.round(phys.level))} %`, gx + gw/2, gy + gh/2 + 8);
+      ctx2.fillStyle="#f0f8ff"; ctx2.font="900 22px system-ui,sans-serif"; ctx2.textAlign="center";
+      ctx2.fillText(m.blind&&room.status==="play"?"❓ BLIND":`${Math.min(100,Math.round(st.level))} %`,gx+gw/2,gy+gh/2+8);
     }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
 
-  $("btnMute").textContent = muted ? "🔇" : "🔊";
-  $("btnMute").onclick = () => { muted = !muted; save("wg_muted", muted); $("btnMute").textContent = muted ? "🔇" : "🔊"; if(muted) setPourAudio(false,0); };
-  $("btnProfile").onclick = () => show("profile");
-  $("btnStats").onclick = () => show("stats");
-  $("backProfile").onclick = () => show("home");
-  $("backStats").onclick = () => show("home");
-  $("saveProfile").onclick = () => {
-    profile.name = ($("profName").value || "Firo").trim().slice(0,14);
-    save("wg_prof", profile);
-    setMsg("Profil gespeichert.");
-    show("home");
-  };
-  $("btnCreate").onclick = () => { setMsg(""); createRoom(false); };
-  $("btnSolo").onclick = () => { setMsg(""); createRoom(true); };
-  $("btnJoin").onclick = () => {
-    const c = $("inpCode").value.trim();
-    if(!/^\d{4}$/.test(c)) return setMsg("Bitte einen 4-stelligen Code eingeben.");
-    setMsg(""); createRoom(false, c);
-  };
-  $("leaveLobby").onclick = () => { room = null; show("home"); };
-  $("shareCode").onclick = () => {
-    const txt = `Wasserglas Liquid Edition · Code: ${room.code}`;
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(() => setMsg("Code kopiert."));
-    else setMsg(txt);
-  };
-  $("startMatch").onclick = startMatch;
-  $("quitGame").onclick = () => { clearTimeout(botTimer); holding = false; setPourAudio(false,0); show("lobby"); };
-  $("nextRound").onclick = () => {
-    if(room.round >= room.rounds) renderFinal();
-    else nextRound();
-  };
-  $("backLobby").onclick = () => { room.status = "lobby"; show("lobby"); };
-  $("resetStats").onclick = () => {
-    stats = { games:0, wins:0, rounds:0, losses:0, pours:0, water:0, max:0, ice:0 };
-    save("wg_stats_v2", stats); renderStats();
-  };
+  document.querySelectorAll(".power button").forEach(b=>b.onclick=()=>{
+    spd=Number(b.dataset.spd);
+    document.querySelectorAll(".power button").forEach(x=>x.classList.toggle("on",x===b));
+  });
+  const pb=$("pour");
+  pb.addEventListener("pointerdown",e=>{e.preventDefault();downPour();});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>pb.addEventListener(ev,upPour));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)upPour();});
+  $("actIce").onclick=doIce; $("actRev").onclick=doRev;
 
-  const pourBtn = $("pour");
-  pourBtn.addEventListener("pointerdown", e => { e.preventDefault(); startPour(); });
-  ["pointerup","pointercancel","pointerleave"].forEach(ev => pourBtn.addEventListener(ev, stopPour));
-  document.addEventListener("visibilitychange", () => { if(document.hidden) stopPour(); });
-  $("ice").onclick = useIce;
-
-  renderHome();
+  $("btnMute").textContent=muted?"🔇":"🔊";
+  $("btnMute").onclick=()=>{muted=!muted;save("wg_t_mute",muted);$("btnMute").textContent=muted?"🔇":"🔊";if(muted)audioPour(false,0);};
+  $("btnProf").onclick=()=>show("prof"); $("btnStats").onclick=()=>show("stats");
+  $("backProf").onclick=()=>show("home"); $("backStats").onclick=()=>show("home");
+  $("saveProf").onclick=()=>{prof.name=($("profName").value||"Firo").trim().slice(0,14);save("wg_t_prof",prof);msg("Gespeichert.");show("home");};
+  $("btnCreate").onclick=()=>{msg("");makeRoom(false);};
+  $("btnSolo").onclick=()=>{msg("");makeRoom(true);};
+  $("btnJoin").onclick=()=>{const c=$("inpCode").value.trim();if(!/^\d{4}$/.test(c))return msg("4-stelliger Code nötig.");msg("");makeRoom(false,c);};
+  $("leaveLobby").onclick=()=>{room=null;show("home");};
+  $("startMatch").onclick=nextRound;
+  $("quitGame").onclick=()=>{clearTimeout(botT);holding=false;audioPour(false,0);show("lobby");};
+  $("nextRound").onclick=()=>room.round>=room.rounds?renderFinal():nextRound();
+  $("backLobby").onclick=()=>{room.status="lobby";show("lobby");};
+  show("home");
 })();
 </script>
 </body>
